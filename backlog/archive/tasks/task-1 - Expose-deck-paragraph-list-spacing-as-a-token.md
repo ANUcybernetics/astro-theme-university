@@ -3,7 +3,8 @@ id: TASK-1
 title: Expose deck paragraph/list spacing as a token
 status: To Do
 assignee: []
-created_date: '2026-07-29 08:03'
+created_date: '2026-07-29T08:03:00Z'
+updated_date: '2026-12-05T12:15:49Z'
 labels: []
 dependencies: []
 ordinal: 1000
@@ -21,3 +22,9 @@ styles/deck.css hardcodes the inter-paragraph/list-item spacing as `margin: 0 0 
 - [ ] #2 The property has a default matching the current 1rem behaviour, so no consuming deck changes visually without opting in
 - [ ] #3 The token is documented alongside the existing --r-heading*-size tokens
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: the comp4020 need it came from (cramped prose spacing) was met by dd7dc43, which widened deck paragraphs to 0.85em in styles/deck.css; comp4020 no longer overrides the spacing. Reopen if a consumer needs to tune the gap itself.
+<!-- SECTION:NOTES:END -->
