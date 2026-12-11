@@ -9,6 +9,6 @@
     "forceConsistentCasingInFileNames": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["**/*.ts", "types-shim.d.ts"],
+  "include": ["**/*.ts"],
   "exclude": ["node_modules", "dist", "docs", "examples"]
 }

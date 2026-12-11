@@ -16,5 +16,5 @@
     // TypeScript sources whose imports carry .ts extensions.
     "allowImportingTsExtensions": true
   },
-  "include": ["index.ts", "emdash/index.ts", "emdash/plugin.ts", "types-shim.d.ts"]
+  "include": ["index.ts", "emdash/index.ts", "emdash/plugin.ts"]
 }
