@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
 
-const themePkgDir = resolve(import.meta.dirname, "..", "packages", "astro-theme-university");
-const require = createRequire(themePkgDir + "/");
+const require = createRequire(new URL("../package.json", import.meta.url));
 const iconsJsonPath = require.resolve("@iconify-json/iconoir/icons.json");
 const data = JSON.parse(readFileSync(iconsJsonPath, "utf-8"));
 
