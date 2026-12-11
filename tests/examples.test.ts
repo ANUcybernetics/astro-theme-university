@@ -70,13 +70,9 @@ function run(command: string, cwd: string, env: Record<string, string> = {}) {
 }
 
 function collectHtmlFiles(dir: string): string[] {
-  const files: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...collectHtmlFiles(full));
-    else if (entry.name.endsWith(".html")) files.push(full);
-  }
-  return files;
+  return readdirSync(dir, { recursive: true, encoding: "utf-8" })
+    .filter((entry) => entry.endsWith(".html"))
+    .map((entry) => join(dir, entry));
 }
 
 function findUnprefixedInternalLinks(distDir: string, base: string): string[] {

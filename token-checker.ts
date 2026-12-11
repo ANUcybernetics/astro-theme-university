@@ -14,13 +14,10 @@ async function collectStyleFiles(
   // both. The theme's own sources are scanned with a different pair.
   extensions: readonly string[] = [".css", ".html"],
 ): Promise<string[]> {
-  const files: string[] = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...(await collectStyleFiles(full, extensions)));
-    else if (extensions.some((ext) => entry.name.endsWith(ext))) files.push(full);
-  }
-  return files;
+  const entries = await readdir(dir, { recursive: true });
+  return entries
+    .filter((entry) => extensions.some((ext) => entry.endsWith(ext)))
+    .map((entry) => join(dir, entry));
 }
 
 const DEFINITION = /(--at-[a-z0-9-]+)\s*:/g;

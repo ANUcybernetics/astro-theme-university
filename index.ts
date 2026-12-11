@@ -60,6 +60,13 @@ const themeDark = JSON.parse(
 );
 
 const execFileAsync = promisify(execFile);
+
+/** A build error's report lines: the first 30, then a count of the rest. */
+function listHead(lines: string[], limit = 30): string {
+  const shown = lines.slice(0, limit);
+  if (lines.length > limit) shown.push(`  ... and ${lines.length - limit} more`);
+  return shown.join("\n");
+}
 const emptyIconDir = fileURLToPath(new URL("./icons", import.meta.url));
 const themeDeckCss = fileURLToPath(new URL("./styles/deck.css", import.meta.url));
 
@@ -519,13 +526,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           !shouldGenerateLlmsTxt
         )
           return;
-        let distPath: string;
-        try {
-          distPath = dir instanceof URL ? fileURLToPath(dir) : String(dir);
-        } catch (e) {
-          logger.error(`Post-build checks failed: ${e instanceof Error ? e.message : String(e)}`);
-          return;
-        }
+        const distPath = fileURLToPath(dir);
 
         if (shouldSearch) {
           // Search is on by default, so check for the consumer's own pagefind
@@ -553,14 +554,11 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
             const reuse = reused > 0 ? ` (${reused} unchanged, reused from cache)` : "";
             logger.info(`Checked ${checked} pages${reuse} — no accessibility violations.`);
           } else {
-            const lines = violations
-              .slice(0, 30)
-              .map(
-                (v) => `  ${v.page}: ${v.id} (${v.impact}) — ${v.description}\n    ${v.helpUrl}`,
-              );
-            if (violations.length > 30) lines.push(`  ... and ${violations.length - 30} more`);
+            const lines = violations.map(
+              (v) => `  ${v.page}: ${v.id} (${v.impact}) — ${v.description}\n    ${v.helpUrl}`,
+            );
             throw new Error(
-              `Found ${violations.length} accessibility violation(s):\n${lines.join("\n")}`,
+              `Found ${violations.length} accessibility violation(s):\n${listHead(lines)}`,
             );
           }
         }
@@ -570,17 +568,14 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           if (violations.length === 0) {
             logger.info(`Checked ${checked} style files — every theme token resolves.`);
           } else {
-            const lines = violations
-              .slice(0, 30)
-              .map(
-                (v) => `  ${v.file}: var(${v.token}) is not defined by the theme or brand layer`,
-              );
-            if (violations.length > 30) lines.push(`  ... and ${violations.length - 30} more`);
+            const lines = violations.map(
+              (v) => `  ${v.file}: var(${v.token}) is not defined by the theme or brand layer`,
+            );
             throw new Error(
               `Found ${violations.length} undefined theme token reference(s). ` +
                 `A var(--at-*) fallback silently replaces the token with a literal that no longer ` +
                 `follows the colour scheme, so this is checked rather than allowed to degrade. ` +
-                `Use a token the theme defines, or your own prefix for your own variables:\n${lines.join("\n")}`,
+                `Use a token the theme defines, or your own prefix for your own variables:\n${listHead(lines)}`,
             );
           }
         }
@@ -593,12 +588,11 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           if (violations.length === 0) {
             logger.info(`Checked ${checked} pages — all internal links respect base.`);
           } else {
-            const lines = violations
-              .slice(0, 30)
-              .map((v) => `  ${v.page}: ${v.link} escapes base "${basePath}"`);
-            if (violations.length > 30) lines.push(`  ... and ${violations.length - 30} more`);
+            const lines = violations.map(
+              (v) => `  ${v.page}: ${v.link} escapes base "${basePath}"`,
+            );
             throw new Error(
-              `Found ${violations.length} link(s) outside the configured base path (root-absolute links are always site-internal; use a full URL for same-domain pages outside the base):\n${lines.join("\n")}`,
+              `Found ${violations.length} link(s) outside the configured base path (root-absolute links are always site-internal; use a full URL for same-domain pages outside the base):\n${listHead(lines)}`,
             );
           }
         }
@@ -627,10 +621,9 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           // the drift where a markdown file exists but no route renders it.
           const unrouted = findUnroutedEntries(distPath, entries);
           if (unrouted.length > 0) {
-            const lines = unrouted.slice(0, 30).map((url) => `  ${url}`);
-            if (unrouted.length > 30) lines.push(`  ... and ${unrouted.length - 30} more`);
+            const lines = unrouted.map((url) => `  ${url}`);
             throw new Error(
-              `Found ${unrouted.length} llms.txt entr${unrouted.length === 1 ? "y" : "ies"} with no built page in dist (every markdown file under src/content or src/pages, and every deck under src/decks, must be rendered at the URL its path implies):\n${lines.join("\n")}`,
+              `Found ${unrouted.length} llms.txt entr${unrouted.length === 1 ? "y" : "ies"} with no built page in dist (every markdown file under src/content or src/pages, and every deck under src/decks, must be rendered at the URL its path implies):\n${listHead(lines)}`,
             );
           }
 

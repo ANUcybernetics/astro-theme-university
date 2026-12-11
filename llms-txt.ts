@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { basename, extname, join, relative } from "node:path";
+import { basename, extname, join, relative, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { type Citation, citationFooter, citationLlmsBlock } from "./citation.js";
 
@@ -219,23 +219,14 @@ export function generateLlmsFullTxt(options: LlmsTxtOptions, entries: LlmsEntry[
 }
 
 async function collectFiles(dir: string, skipUnderscored: boolean): Promise<string[]> {
-  const results: string[] = [];
-
-  async function walk(current: string): Promise<void> {
-    const entries = await readdir(current, { withFileTypes: true });
-    for (const entry of entries) {
-      if (skipUnderscored && entry.name.startsWith("_")) continue;
-      const fullPath = join(current, entry.name);
-      if (entry.isDirectory()) {
-        await walk(fullPath);
-      } else if (/\.(md|mdx)$/.test(entry.name)) {
-        results.push(fullPath);
-      }
-    }
-  }
-
-  await walk(dir);
-  return results;
+  const entries = await readdir(dir, { recursive: true });
+  return entries
+    .filter(
+      (entry) =>
+        /\.(md|mdx)$/.test(entry) &&
+        !(skipUnderscored && entry.split(sep).some((part) => part.startsWith("_"))),
+    )
+    .map((entry) => join(dir, entry));
 }
 
 function filePathToUrl(filePath: string, contentDir: string): string {

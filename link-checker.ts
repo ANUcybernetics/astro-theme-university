@@ -3,13 +3,11 @@ import { join, relative } from "node:path";
 import { parseHTML } from "linkedom";
 
 export async function collectHtmlFiles(dir: string): Promise<string[]> {
-  const files: string[] = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...(await collectHtmlFiles(full)));
-    else if (entry.name.endsWith(".html")) files.push(full);
-  }
-  return files;
+  const entries = await readdir(dir, { recursive: true });
+  return entries
+    .filter((entry) => entry.endsWith(".html"))
+    .toSorted()
+    .map((entry) => join(dir, entry));
 }
 
 export interface BaseLinkViolation {
