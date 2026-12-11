@@ -18,6 +18,12 @@ An MDX page whose frontmatter sets `socialImage` gets only its own
 `socialImageAlt`, and no `og:image:alt` without one, where it used to inherit
 the site card's description. The starter sets a site card.
 
+**`searchable={false}` keeps a page out of the site search only.** BaseLayout's
+`searchable` prop (default `true`, also settable in MDX frontmatter) marks the
+page `data-pagefind-ignore="all"`, so Pagefind leaves it out, without the
+`noindex` and llms.txt exclusion that come with `unlisted`. Pages 2+ of a
+paginated listing are the case it is for.
+
 ## 0.26.0
 
 **Native view transitions; no client router.** Pages use cross-document view

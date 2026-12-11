@@ -90,3 +90,8 @@ pnpm preview
 - Pagefind indexes all rendered HTML pages by default. Use
   [`data-pagefind-ignore`](https://pagefind.app/docs/indexing/#removing-individual-elements-from-the-index)
   on elements you want to exclude from search results.
+- To leave a whole page out of the search, pass `searchable={false}` to
+  `BaseLayout` (or set `searchable: false` in an MDX page's frontmatter). Search
+  engines still index the page, which suits pages 2+ of a paginated listing.
+  `unlisted` leaves the page out of the search too, and also adds
+  `<meta name="robots" content="noindex">` and drops it from llms.txt.

@@ -96,6 +96,15 @@ describe("BaseLayout", () => {
     expect(html).toMatch(/<body[^>]*data-pagefind-ignore="all"/);
   });
 
+  test("searchable={false} leaves the page out of search without a noindex", async () => {
+    const container = await createContainer();
+    const html = await container.renderToString(BaseLayout, {
+      props: { title: "Test", searchable: false },
+    });
+    expect(html).not.toMatch(/<meta name="robots"/);
+    expect(html).toMatch(/<body[^>]*data-pagefind-ignore="all"/);
+  });
+
   test("renders content passed to the head slot inside <head>", async () => {
     const container = await createContainer();
     const html = await container.renderToString(BaseLayout, {

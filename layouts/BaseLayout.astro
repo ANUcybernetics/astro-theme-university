@@ -33,6 +33,11 @@ export interface BaseLayoutProps {
    *  as page frontmatter it also drops the page from llms.txt, which is an
    *  index like any other. */
   unlisted?: boolean;
+  /** Include the page in the site's own search index (default true). `false`
+   *  marks the page `data-pagefind-ignore="all"` and nothing else: search
+   *  engines still index it and it stays in llms.txt (e.g. pages 2+ of a
+   *  paginated listing). `unlisted` implies it. */
+  searchable?: boolean;
   /** Site name displayed in the nav and footer. */
   name?: string;
   /** BCP 47 language of the page, for `<html lang>` (default "en"). */
@@ -118,6 +123,7 @@ const {
   title,
   description,
   unlisted = false,
+  searchable = true,
   name = "Site",
   lang = "en",
   homeHref,
@@ -239,7 +245,7 @@ const citeAs = citation ? citationLink(citation) : undefined;
     </script>}
     <slot name="head" />
   </head>
-  <body data-pagefind-ignore={unlisted ? "all" : undefined}>
+  <body data-pagefind-ignore={unlisted || !searchable ? "all" : undefined}>
     <slot name="body-start" />
     <a href="#main" class="visually-hidden">{labels.skipToContent}</a>
     <Nav

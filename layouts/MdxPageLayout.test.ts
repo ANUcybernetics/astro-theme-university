@@ -47,3 +47,11 @@ describe("MdxPageLayout social card", () => {
     expect(html).not.toContain("og:image:alt");
   });
 });
+
+describe("MdxPageLayout search", () => {
+  test("frontmatter searchable: false leaves the page out of the site search", async () => {
+    const html = await render({ title: "Older posts", searchable: false });
+    expect(html).toMatch(/<body[^>]*data-pagefind-ignore="all"/);
+    expect(html).not.toMatch(/<meta name="robots"/);
+  });
+});

@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { afterAll, describe, expect, test } from "vitest";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..");
@@ -144,6 +145,33 @@ function addLateBuildOutput(dir: string) {
   );
 }
 
+/** Give a copied example a page that `searchable={false}` keeps out of the
+ *  site search, as pages 2+ of a paginated listing are. */
+function addUnsearchablePage(dir: string) {
+  writeFileSync(
+    join(dir, "src", "pages", "older-posts.astro"),
+    `---
+import BaseLayout from "astro-theme-university/layouts/BaseLayout.astro";
+import { siteConfig } from "../site-config";
+---
+
+<BaseLayout title="Older posts" {...siteConfig} searchable={false}>
+  <h1>Older posts</h1>
+  <p>Page two of a listing.</p>
+</BaseLayout>
+`,
+  );
+}
+
+/** The URL of every page in a build's Pagefind index. */
+function pagefindUrls(distDir: string): string[] {
+  const fragmentDir = join(distDir, "pagefind", "fragment");
+  return readdirSync(fragmentDir).map((file) => {
+    const fragment = gunzipSync(readFileSync(join(fragmentDir, file))).toString("utf-8");
+    return JSON.parse(fragment.replace(/^pagefind_dcd/, "")).url;
+  });
+}
+
 describe("example builds", () => {
   for (const name of EXAMPLE_NAMES) {
     test(`${name} example builds successfully`, { timeout: 120_000 }, () => {
@@ -155,6 +183,7 @@ describe("example builds", () => {
 
       rewriteWorkspaceDependencies(join(tempDir, "package.json"));
       addLateBuildOutput(tempDir);
+      addUnsearchablePage(tempDir);
 
       run("pnpm install --no-frozen-lockfile", tempDir);
       const buildOutput = run("pnpm build", tempDir);
@@ -225,6 +254,13 @@ describe("example builds", () => {
       // --at-deck-impact-bg-image) are references with no definition
       // anywhere: drop them from that vocabulary and this build fails.
       expect(existsSync(join(tempDir, "dist", "decks", "example", "index.html"))).toBe(true);
+
+      // searchable={false} drops the page from the site search and nothing else.
+      const searchIndex = pagefindUrls(join(tempDir, "dist"));
+      expect(searchIndex).toContain("/about/");
+      expect(searchIndex).not.toContain("/older-posts/");
+      const olderPosts = readFileSync(join(tempDir, "dist", "older-posts", "index.html"), "utf-8");
+      expect(olderPosts).not.toContain('name="robots"');
 
       // The build passed the link check with links to both late files.
       expect(existsSync(join(tempDir, "dist", "late.txt"))).toBe(true);
