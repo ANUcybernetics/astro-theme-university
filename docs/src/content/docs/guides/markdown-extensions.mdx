@@ -180,7 +180,11 @@ digits line up.
 Markdown tables render full-width. Because CSS ignores `overflow` on table
 boxes, the theme wraps every table in a `.at-table-wrap` scroll container at
 render time, so a table wider than its column scrolls sideways in place rather
-than pushing the page out.
+than pushing the page out. The container is a keyboard-focusable region
+(`tabindex="0"`, `role="region"`), so the arrow keys scroll it in every browser,
+and it is named after the table's `<caption>`, or "Table" when there is none. A
+site that registers `rehypeTableWrap` itself can pass another fallback name:
+`[rehypeTableWrap, { label: "Tabelle" }]`.
 
 ## MDX expressions {#expressions}
 
