@@ -1,5 +1,11 @@
 ---
-import type { SocialLink, ContactInfo, PartnershipLink, AcknowledgementInfo } from "../types.js";
+import type {
+  SocialLink,
+  ContactInfo,
+  LegalLink,
+  PartnershipLink,
+  AcknowledgementInfo,
+} from "../types.js";
 import { type ThemeLabels, resolveLabels } from "../labels.js";
 
 export type { PartnershipLink, AcknowledgementInfo };
@@ -12,7 +18,7 @@ export interface FooterProps {
   /** SPDX licence identifier for the site content (e.g. "CC-BY-4.0"). */
   licence?: string;
   /** Legal links displayed at the bottom. */
-  legalLinks?: { text: string; href: string }[];
+  legalLinks?: LegalLink[];
   /** Partnership logo links in the dark footer band. */
   partnerships?: PartnershipLink[];
   /** Regulatory metadata lines (e.g. provider IDs, ABN). Each line is

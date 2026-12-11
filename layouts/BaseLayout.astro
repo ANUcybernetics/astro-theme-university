@@ -17,6 +17,8 @@ import type {
   SocialLink,
   ContactInfo,
   AcknowledgementInfo,
+  LegalLink,
+  PartnershipLink,
   RemoteImage,
 } from "../types.js";
 
@@ -101,9 +103,9 @@ export interface BaseLayoutProps {
    *  institutional defaults — branding packages supply this as data. */
   acknowledgement?: AcknowledgementInfo;
   /** Footer legal links. */
-  legalLinks?: { text: string; href: string }[];
+  legalLinks?: LegalLink[];
   /** Footer partnership logo links, shown in the dark band. */
-  partnerships?: { text: string; href: string; logo: string }[];
+  partnerships?: PartnershipLink[];
   /** Footer regulatory metadata lines (e.g. provider IDs, ABN). Each line
    *  is rendered via `set:html`, so callers can embed inline `<a>` markup;
    *  values must come from a trusted source. */

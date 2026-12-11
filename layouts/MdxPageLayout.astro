@@ -24,7 +24,7 @@ import type { RemoteImage, SiteConfig } from "../types.js";
 
 interface Props {
   /** The site's config object (name, nav, branding …), spread into BaseLayout. */
-  siteConfig: SiteConfig & { name: string };
+  siteConfig: SiteConfig;
   /** Render the frontmatter description as the page's lead paragraph. */
   lead?: boolean;
   /** Frontmatter, supplied automatically when the page is MDX. */
