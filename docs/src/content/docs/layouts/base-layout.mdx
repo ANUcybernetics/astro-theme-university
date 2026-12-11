@@ -119,6 +119,23 @@ socialImageAlt: The 2027 annual report cover
 ---
 ```
 
+A page's own `socialImage` in frontmatter takes only its own `socialImageAlt`:
+without one the card has no `og:image:alt`, rather than the site card's
+description. A page that renders `BaseLayout` itself spreads the site config
+first and passes its own card only when it has one, since an explicit
+`socialImage={undefined}` replaces the site default too:
+
+```astro
+<BaseLayout
+  title={entry.data.title}
+  {...siteConfig}
+  {...(entry.data.card && {
+    socialImage: entry.data.card,
+    socialImageAlt: entry.data.cardAlt,
+  })}
+>
+```
+
 A local image is encoded to a **JPEG** card 1200px wide at build time, because
 card scrapers largely don't decode AVIF or WebP --- so pointing `socialImage` at
 the same AVIF you use for a hero is fine. A pre-encoded card hosted elsewhere

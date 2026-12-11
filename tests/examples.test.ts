@@ -173,6 +173,12 @@ describe("example builds", () => {
       const fontPreloads = indexHtml.match(/as="font"/g) ?? [];
       expect(fontPreloads.length).toBeGreaterThanOrEqual(2);
 
+      // The site config's socialImage is the home page's card, encoded to JPEG.
+      expect(indexHtml).toMatch(/<meta property="og:image" content="\/_astro\/hero[^"]*\.jpeg">/);
+      expect(indexHtml).toContain(
+        '<meta property="og:image:alt" content="Looking up a moss-covered tree',
+      );
+
       // The home page's hero is a raster source, and stays on the optimised
       // path the SVG branch above sits beside: converted to the configured
       // format, with a srcset to pick from.
@@ -259,6 +265,12 @@ describe("base-path builds", () => {
           aboutHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? "{}",
         );
         expect(ld.url).toBe(`https://example.com${BASE_PATH}/about/`);
+        // The site-wide card resolves to an absolute URL under the base.
+        expect(aboutHtml).toMatch(
+          new RegExp(
+            `<meta property="og:image" content="https://example\\.com${BASE_PATH}/_astro/hero[^"]*\\.jpeg">`,
+          ),
+        );
         expect(ld.isPartOf.author[0].name).toBe("Alex Example");
         const twin = readFileSync(join(distDir, "about", "index.html.md"), "utf-8");
         expect(twin).toContain(`Source: <https://example.com${BASE_PATH}/about/>`);

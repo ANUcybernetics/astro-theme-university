@@ -1,5 +1,6 @@
 import { defineSiteConfig } from "astro-theme-university/types";
 import favicon from "./assets/images/favicon.svg";
+import card from "./assets/images/hero.avif";
 
 export const siteConfig = defineSiteConfig({
   name: "Example University",
@@ -7,6 +8,11 @@ export const siteConfig = defineSiteConfig({
   // Replace with your own. `logo` / `logoDark` (imported images) swap the
   // text wordmark in the nav for an image; see the theme's Nav docs.
   favicon,
+
+  // The link-preview card (og:image) for every page that doesn't set its own
+  // `socialImage`. Encoded to a 1200px JPEG at build time.
+  socialImage: card,
+  socialImageAlt: "Looking up a moss-covered tree trunk into a green canopy",
 
   // Nav bar links. Omit or leave empty for a nav with only the brand and search.
   links: [

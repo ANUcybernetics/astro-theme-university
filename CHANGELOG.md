@@ -12,6 +12,12 @@ it anywhere, and one that registered `astromotion()` itself for that reason can
 drop the registration and keep `decks: { astromotion, … }`. The build log names
 this step `astro-theme-university:post-build`.
 
+**A page's social card brings its own alt text.** The site config's
+`socialImage` and `socialImageAlt` are the card for every page that sets none.
+An MDX page whose frontmatter sets `socialImage` gets only its own
+`socialImageAlt`, and no `og:image:alt` without one, where it used to inherit
+the site card's description. The starter sets a site card.
+
 ## 0.26.0
 
 **Native view transitions; no client router.** Pages use cross-document view

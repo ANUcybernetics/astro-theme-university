@@ -33,12 +33,17 @@ interface Props {
 
 const { siteConfig, lead = true, frontmatter, ...direct } = Astro.props;
 const props = frontmatter ?? direct;
-const { title, description, heroImage, ...rest } = props as {
+const { title, description, heroImage, socialImage, socialImageAlt, ...rest } = props as {
   title: string;
   description?: string;
   heroImage?: string | ImageMetadata | RemoteImage;
+  socialImage?: string | ImageMetadata | RemoteImage;
+  socialImageAlt?: string;
   [key: string]: unknown;
 };
+// A page's own card carries only its own alt text: the site config's
+// `socialImageAlt` describes the site's card.
+const card = socialImage ? { socialImage, socialImageAlt } : {};
 ---
 
 <BaseLayout
@@ -46,6 +51,7 @@ const { title, description, heroImage, ...rest } = props as {
   description={description}
   {...siteConfig}
   {...rest}
+  {...card}
   heroImage={heroImage}
 >
   <slot name="head" slot="head" />
