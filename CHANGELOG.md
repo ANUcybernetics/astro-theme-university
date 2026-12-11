@@ -19,6 +19,12 @@ is not a link target. The theme drops `astro-broken-links-checker`, so builds
 write no `.link-checker/` directory: delete it from the project, along with any
 `.gitignore` entry for it.
 
+**Search results are a list of links.** The search dialog's results are a plain
+list: the arrow keys move focus between the input and the result links, and
+Enter in the input follows the first result. The status line ("Searching…", "No
+results…") is a live region. `.at-search-result--selected` is replaced by
+`:focus-visible`.
+
 ## 0.25.0
 
 **Label–value lists lay themselves out.** A `<dl>` with no class is a two-column

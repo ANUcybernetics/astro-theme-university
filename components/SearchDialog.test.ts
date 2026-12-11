@@ -13,5 +13,9 @@ describe("SearchDialog", () => {
     expect(html).toContain('data-pagefind-base="/course/"');
     expect(html).toContain('type="search"');
     expect(html).not.toContain("astro-island");
+    // results are a plain list of links; the status line is a live region
+    expect(html).not.toContain('role="listbox"');
+    expect(html).toMatch(/<p[^>]*role="status"/);
+    expect(html).toMatch(/<input[^>]*autofocus/);
   });
 });

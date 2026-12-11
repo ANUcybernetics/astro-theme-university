@@ -49,18 +49,18 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
         class="at-search-input"
         aria-label={labels.search}
         autocomplete="off"
+        autofocus
         data-at-search-input
       />
       <kbd class="at-search-kbd">Esc</kbd>
     </div>
     <ul
       class="at-search-results"
-      role="listbox"
       aria-label={labels.searchResults}
       data-at-search-results
       hidden
     ></ul>
-    <p class="at-search-empty" data-at-search-status hidden></p>
+    <p class="at-search-empty" role="status" data-at-search-status></p>
   </div>
 </dialog>
 
@@ -92,7 +92,6 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
     const base = dialog.dataset.pagefindBase ?? "/";
     let pagefind: PagefindApi | null = null;
     let loadFailed = false;
-    let selectedIndex = 0;
     let debounceTimer: ReturnType<typeof setTimeout>;
     let searchSequence = 0;
 
@@ -111,37 +110,16 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
       }
     }
 
-    function links(): HTMLAnchorElement[] {
-      return [...results.querySelectorAll<HTMLAnchorElement>("a")];
-    }
-
-    function select(index: number) {
-      const items = links();
-      if (items.length === 0) {
-        selectedIndex = 0;
-        return;
-      }
-      selectedIndex = Math.max(0, Math.min(index, items.length - 1));
-      items.forEach((link, itemIndex) => {
-        const selected = itemIndex === selectedIndex;
-        link.classList.toggle("at-search-result--selected", selected);
-        link.parentElement?.setAttribute("aria-selected", String(selected));
-      });
-      items[selectedIndex]?.scrollIntoView({ block: "nearest" });
-    }
-
     function showStatus(message: string) {
       results.replaceChildren();
       results.hidden = true;
       status.textContent = message;
-      status.hidden = false;
     }
 
     function render(found: PagefindResult[]) {
       const fragment = document.createDocumentFragment();
       for (const result of found) {
         const item = document.createElement("li");
-        item.setAttribute("role", "option");
         const link = document.createElement("a");
         link.href = result.url;
         link.className = "at-search-result";
@@ -158,17 +136,14 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
       }
       results.replaceChildren(fragment);
       results.hidden = false;
-      status.hidden = true;
-      select(0);
+      status.textContent = "";
     }
 
     async function search(query: string) {
       const sequence = ++searchSequence;
       const trimmed = query.trim();
       if (!trimmed) {
-        results.replaceChildren();
-        results.hidden = true;
-        status.hidden = true;
+        showStatus("");
         return;
       }
       showStatus(dialog.dataset.labelSearching!);
@@ -190,38 +165,31 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
       searchSequence += 1;
       clearTimeout(debounceTimer);
       input.value = "";
-      selectedIndex = 0;
-      results.replaceChildren();
-      results.hidden = true;
-      status.hidden = true;
+      showStatus("");
     }
 
     dialog.addEventListener("at-search-show", () => {
       if (!dialog.open) dialog.showModal();
-      requestAnimationFrame(() => input.focus());
     });
     dialog.addEventListener("close", reset);
     input.addEventListener("input", () => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => void search(input.value), 250);
     });
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
-        select(selectedIndex + 1);
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        select(selectedIndex - 1);
-      } else if (event.key === "Enter") {
-        const selected = links()[selectedIndex];
-        if (selected) {
-          event.preventDefault();
-          window.location.href = selected.href;
-        }
-      } else if (event.key === "Escape") {
-        event.preventDefault();
-        dialog.close();
+    // The input and the result links form one column: the arrow keys move
+    // focus along it, and Enter in the input follows the first result.
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target === input) {
+        results.querySelector("a")?.click();
+        return;
       }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      const column = [input, ...results.querySelectorAll("a")];
+      const current = column.findIndex((element) => element === document.activeElement);
+      const next = column[current + (event.key === "ArrowDown" ? 1 : -1)];
+      if (current === -1 || !next) return;
+      event.preventDefault();
+      next.focus();
     });
   }
 

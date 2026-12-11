@@ -1027,7 +1027,7 @@
   }
 
   .at-search-result:hover,
-  .at-search-result--selected {
+  .at-search-result:focus-visible {
     background: var(--at-accent-soft);
   }
 
@@ -1056,6 +1056,10 @@
     color: var(--at-text-muted);
     font-size: var(--at-font-size-sm);
     margin: 0;
+  }
+
+  .at-search-empty:empty {
+    padding: 0;
   }
 
   @media (width < 640px) {
