@@ -4,8 +4,8 @@ Astro 7 theme package for university-style static sites. Interactive theme
 controls are progressively enhanced native browser APIs; never introduce a
 client-framework runtime, because consumers would inherit it.
 
-**Browser support:** Baseline, no legacy browsers. Baseline newly available
-features are used natively with no fallbacks or feature detection.
+**Browser support:** Baseline 2025. Newer features only as progressive
+enhancement: the page must work without them.
 
 The package lives at the **repo root** (astromotion-style layout); `docs/` is
 the documentation site. `examples/base` is deliberately not a workspace member:
