@@ -38,7 +38,8 @@ The theme registers astromotion with its own deck stylesheet and body font, and
 appends astromotion's remark plugins (slide splitting, `@include`, the `_class`
 and `![bg]` directives) to the markdown chain it owns. Pass an object to forward
 astromotion options: `routePrefix` to mount decks somewhere other than `/decks`,
-or `theme` for a site that layers deck CSS of its own over the theme's:
+`head` for a component rendered in every deck's `<head>`, or `theme` for a site
+that layers deck CSS of its own over the theme's:
 
 ```ts
 universityTheme({ decks: { theme: "./src/decks/theme.css" } });

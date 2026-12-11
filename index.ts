@@ -1,11 +1,6 @@
 import type { AstroIntegration, ImageOutputFormat } from "astro";
 import { fontProviders } from "astro/config";
-import type {
-  RehypePlugins,
-  RemarkPlugin,
-  RemarkPlugins,
-  ShikiConfig,
-} from "@astrojs/markdown-remark";
+import type { RehypePlugins, RemarkPlugin, RemarkPlugins } from "@astrojs/markdown-remark";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import icon from "astro-icon";
@@ -73,12 +68,7 @@ const themeDeckCss = fileURLToPath(new URL("./styles/deck.css", import.meta.url)
 interface AstromotionModule {
   astromotion: (options: DeckOptions) => AstroIntegration;
   deckRemarkPlugins: RemarkPlugins;
-  /** astromotion ≥ 0.30; optional so an older pin still builds (without its
-   *  decks in llms.txt) rather than failing the build. */
-  deckTextEntries?: (options?: {
-    root?: string;
-    includeUnlisted?: boolean;
-  }) => Promise<LlmsEntry[]>;
+  deckTextEntries: (options?: { root?: string; includeUnlisted?: boolean }) => Promise<LlmsEntry[]>;
 }
 
 // astromotion is an optional peer, resolved here at module load: Astro
@@ -94,13 +84,13 @@ export interface DeckOptions {
   /** Deck stylesheet. Defaults to the theme's own `styles/deck.css`; a site
    *  that layers deck CSS of its own points this at a file that imports it. */
   theme?: string;
+  /** Inject a route for each deck (default: true). */
+  injectRoutes?: boolean;
   /** Route prefix for the injected deck pages (default: "/decks"). */
   routePrefix?: string;
   /** Check the structure of built deck pages after a production build
    *  (default: true). */
   checkStructure?: boolean;
-  /** Shiki config for deck code blocks (default: astromotion's own). */
-  shikiConfig?: ShikiConfig;
   /** Registered font `cssVariable`s the deck head should emit `@font-face`
    *  and preloads for (default: the theme body font when `fonts` is on). */
   fontVariables?: string[];
@@ -108,6 +98,10 @@ export interface DeckOptions {
   favicon?: string;
   /** Default social-card image for deck pages. */
   ogImage?: string;
+  /** Path to an `.astro` component, resolved against the project root,
+   *  rendered at the end of every deck's `<head>` (e.g. an analytics
+   *  snippet). */
+  head?: string;
 }
 
 export interface ThemeOptions {
@@ -588,9 +582,8 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           // text with the URL it builds at and drops `published: false` decks.
           // Unlisted decks come back flagged: they get a markdown twin, so an
           // agent handed the deck's URL can read it, but stay out of llms.txt
-          // and llms-full.txt (astromotion ≥ 0.37; an older pin ignores the
-          // option and leaves them out entirely).
-          if (hasDecks && astromotionModule?.deckTextEntries && projectRootUrl) {
+          // and llms-full.txt.
+          if (hasDecks && astromotionModule && projectRootUrl) {
             // A deck restates pages the full text already carries, so it is
             // indexed and gets a markdown twin but stays out of llms-full.txt.
             const decks = await astromotionModule.deckTextEntries({

@@ -25,6 +25,12 @@ Enter in the input follows the first result. The status line ("Searching…", "N
 results…") is a live region. `.at-search-result--selected` is replaced by
 `:focus-visible`.
 
+**Deck options match astromotion.** The `astromotion` peer range is `>=0.37.0`.
+`decks` takes astromotion's `head` and `injectRoutes`, and drops `shikiConfig`:
+the theme registers mdx before astromotion, so decks always take the theme's
+Shiki themes from `markdown.shikiConfig`, and the option had no effect. Remove
+`shikiConfig` from any `decks` object.
+
 ## 0.25.0
 
 **Label–value lists lay themselves out.** A `<dl>` with no class is a two-column
