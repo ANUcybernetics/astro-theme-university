@@ -530,25 +530,22 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
         )
           return;
         const distPath = fileURLToPath(dir);
-
-        if (shouldSearch) {
+        if (shouldSearch && projectRootUrl) {
           // Search is on by default, so check for the consumer's own pagefind
-          // bin up front (the exact thing npx will run): `npx` alone would
-          // silently download an unpinned version from the registry mid-build,
-          // and a failed index used to be a warning — a green build with
-          // search quietly broken. (pagefind's `exports` map blocks resolving
-          // its package.json, so the bin is the reliable install signal.)
+          // bin before the checks (it is the exact thing npx runs): `npx`
+          // alone would download an unpinned version from the registry
+          // mid-build. pagefind's `exports` map blocks resolving its
+          // package.json, so the bin is the install signal. The CLI, unlike
+          // pagefind's Node API, reads the site's pagefind.yml.
           const pagefindBins = ["pagefind", "pagefind.cmd"].map((bin) =>
             fileURLToPath(new URL(`node_modules/.bin/${bin}`, projectRootUrl)),
           );
-          if (projectRootUrl && !pagefindBins.some((bin) => existsSync(bin))) {
+          if (!pagefindBins.some((bin) => existsSync(bin))) {
             throw new Error(
               "search is enabled but pagefind is not installed. " +
                 "Add pagefind as a devDependency, or pass `search: false` to universityTheme().",
             );
           }
-          await execFileAsync("npx", ["pagefind", "--site", distPath]);
-          logger.info("Search index built.");
         }
 
         if (shouldCheckA11y) {
@@ -666,6 +663,12 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
               `Found ${violations.length} broken internal link(s):\n${listHead(lines)}`,
             );
           }
+        }
+
+        // Last, so a failing check doesn't pay for an index.
+        if (shouldSearch) {
+          await execFileAsync("npx", ["pagefind", "--site", distPath]);
+          logger.info("Search index built.");
         }
       },
     },

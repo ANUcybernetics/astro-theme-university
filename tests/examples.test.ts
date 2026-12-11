@@ -114,6 +114,8 @@ describe("example builds", () => {
       expect(buildOutput).not.toContain('Failed to load icons from "src/icons"');
 
       expect(existsSync(join(tempDir, "dist"))).toBe(true);
+      // search is on by default: the theme indexes the build through pagefind.
+      expect(existsSync(join(tempDir, "dist", "pagefind", "pagefind.js"))).toBe(true);
 
       // Site-registered fonts (Lora, from this example's astro.config) must
       // be emitted alongside the theme pair, and both entries of the
