@@ -13,7 +13,7 @@
     "@iconify-json/iconoir": "^1.2.12",
     "astro": "^7.4.2",
     "astro-theme-university": "git+https://github.com/ANUcybernetics/astro-theme-university.git#v0.25.2",
-    "astromotion": "github:ANUcybernetics/astromotion#v0.39.3",
+    "astromotion": "github:ANUcybernetics/astromotion#v0.40.0",
     "sharp": "^0.35.5"
   },
   "devDependencies": {

@@ -111,7 +111,7 @@
     "@iconify-json/iconoir": "^1.2.12",
     "@types/unist": "^3.0.3",
     "astro": "^7.4.13",
-    "astromotion": "github:ANUcybernetics/astromotion#v0.39.3",
+    "astromotion": "github:ANUcybernetics/astromotion#v0.40.0",
     "emdash": "^1.7.1",
     "eslint-plugin-no-only-tests": "^3.4.0",
     "eslint-plugin-perfectionist": "^5.14.0",
