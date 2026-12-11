@@ -10,6 +10,15 @@ link is matched by whole path segments, and the home link only on the home page:
 under a base path Home is current on the home page alone, and `/blog` is not
 current on `/blogroll/`.
 
+**One link check.** `checkLinks` runs a single in-house pass after the build:
+every internal `<a href>` and `<img src>` on every built page must resolve to a
+page or file in the build, honouring `redirects`, `trailingSlash`, the base path
+and any `build.format`. Under a base path, root-absolute links that escape it
+still fail. External links are not checked, and a directory with no index page
+is not a link target. The theme drops `astro-broken-links-checker`, so builds
+write no `.link-checker/` directory: delete it from the project, along with any
+`.gitignore` entry for it.
+
 ## 0.25.0
 
 **Label–value lists lay themselves out.** A `<dl>` with no class is a two-column

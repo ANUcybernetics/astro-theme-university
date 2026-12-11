@@ -19,8 +19,6 @@ import remarkSmartypants from "remark-smartypants";
 import remarkCustomHeadingId from "remark-custom-heading-id";
 import yamlGrammar from "shiki/langs/yaml.mjs";
 import { parse as parseYaml } from "yaml";
-// @ts-expect-error astro-broken-links-checker ships no type declarations
-import astroBrokenLinksChecker from "astro-broken-links-checker";
 import remarkCallout from "./remark-callout.js";
 import { headingAnchorPlugins } from "./markdown.js";
 import remarkDefaultLayout from "./remark-default-layout.js";
@@ -28,7 +26,7 @@ import rehypeBaseLinks from "./rehype-base-links.js";
 import rehypeTableWrap from "./rehype-table-wrap.js";
 import { checkA11y } from "./a11y-checker.js";
 import { checkTokens } from "./token-checker.js";
-import { checkBaseLinks } from "./link-checker.js";
+import { checkLinks, type LinkCheckOptions, type LinkProblem } from "./link-checker.js";
 import { type Citation, parseCitation } from "./citation.js";
 import {
   builtPagePath,
@@ -182,6 +180,13 @@ export interface ThemeOptions {
   extraRehypePlugins?: RehypePlugins;
 }
 
+const LINK_PROBLEMS: Record<LinkProblem, (options: LinkCheckOptions) => string> = {
+  missing: () => "has no page or file in the build",
+  "outside-base": ({ base }) =>
+    `escapes base "${base}" (root-absolute links are always site-internal; use a full URL for same-domain pages outside the base)`,
+  "trailing-slash": ({ trailingSlash }) => `breaks trailingSlash: "${trailingSlash}"`,
+};
+
 /** The site-wide `<link rel="alternate">` BaseLayout emits for llms.txt. */
 const SITE_LLMS_LINK =
   /<link rel="alternate" type="text\/markdown" href="[^"]*llms\.txt" title="llms\.txt"\s*\/?>/;
@@ -202,6 +207,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
   let srcDir: string;
   let siteUrl: string;
   let basePath: string;
+  let linkOptions: LinkCheckOptions;
   // Every registered font cssVariable (theme + site + other integrations),
   // resolved in astro:config:done once the config is final.
   let registeredFontVariables: string[] = [];
@@ -218,6 +224,11 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
       "astro:config:setup": async ({ updateConfig, config, injectRoute, injectScript, logger }) => {
         srcDir = fileURLToPath(config.srcDir);
         basePath = config.base;
+        linkOptions = {
+          base: config.base,
+          redirects: config.redirects,
+          trailingSlash: config.trailingSlash,
+        };
         projectRootUrl = config.root;
         // Deployed page URLs live under config.base, not at the site root.
         siteUrl = new URL(config.base, config.site || "https://example.com").href;
@@ -274,14 +285,6 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
             );
             deckRemarkPlugins = astromotionModule.deckRemarkPlugins;
           }
-        }
-        if (shouldCheckLinks) {
-          extraIntegrations.push(
-            astroBrokenLinksChecker({
-              throwError: true,
-              checkExternalLinks: false,
-            }),
-          );
         }
         if (extraIntegrations.length > 0) {
           updateConfig({ integrations: extraIntegrations });
@@ -580,23 +583,6 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           }
         }
 
-        // The generic broken-links pass checks dist/ file paths, which don't
-        // include the base — an un-prefixed internal link passes it locally
-        // while 404ing under the deployed sub-path. Catch that class here.
-        if (shouldCheckLinks && basePath && basePath !== "/") {
-          const { checked, violations } = await checkBaseLinks(distPath, basePath);
-          if (violations.length === 0) {
-            logger.info(`Checked ${checked} pages — all internal links respect base.`);
-          } else {
-            const lines = violations.map(
-              (v) => `  ${v.page}: ${v.link} escapes base "${basePath}"`,
-            );
-            throw new Error(
-              `Found ${violations.length} link(s) outside the configured base path (root-absolute links are always site-internal; use a full URL for same-domain pages outside the base):\n${listHead(lines)}`,
-            );
-          }
-        }
-
         if (shouldGenerateLlmsTxt) {
           const entries = await readSiteEntries(srcDir);
 
@@ -665,6 +651,21 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
             generateLlmsTxt({ ...llmsTxtOptions, fullTextLength: fullText.length }, entries),
           );
           logger.info(`Generated llms.txt and llms-full.txt (${entries.length} entries).`);
+        }
+
+        // After llms.txt, so links to the files it writes resolve.
+        if (shouldCheckLinks) {
+          const { checked, violations } = await checkLinks(distPath, linkOptions);
+          if (violations.length === 0) {
+            logger.info(`Checked ${checked} pages — every internal link resolves.`);
+          } else {
+            const lines = violations.map(
+              (v) => `  ${v.page}: ${v.link} ${LINK_PROBLEMS[v.problem](linkOptions)}`,
+            );
+            throw new Error(
+              `Found ${violations.length} broken internal link(s):\n${listHead(lines)}`,
+            );
+          }
         }
       },
     },

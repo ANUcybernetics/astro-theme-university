@@ -34,9 +34,11 @@ export default defineConfig({
 <PropsTable component="ThemeOptions" />
 
 `checkLinks`, `checkA11y` and `checkTokens` all default to `true`; set any to
-`false` to skip it temporarily. When the site is deployed under a `base`
-sub-path, `checkLinks` also verifies that every rendered internal link carries
-the base prefix (see
+`false` to skip it temporarily. `checkLinks` fails the build when a built page's
+internal link (`<a href>` or `<img src>`) points at nothing in the build. It
+honours `redirects`, `trailingSlash` and every `build.format`, and leaves
+external links alone. When the site is deployed under a `base` sub-path, it also
+verifies that every root-absolute link carries the base prefix (see
 [base-path-aware links](/docs/guides/markdown-extensions#base-links)).
 
 `checkTokens` fails the build on a `var(--at-*)` reference to a custom property
