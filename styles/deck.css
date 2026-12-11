@@ -1,27 +1,24 @@
-/* Brand palette — deck.css is usable standalone (without tokens.css), so
-   the same base colours are declared here with identical defaults; the
-   tint scales derive from them. Declared inside `@layer at.tokens` so a
-   brand CSS file with unlayered declarations wins the cascade regardless
-   of import order (matching tokens.css). */
+/* deck.css is usable standalone (without tokens.css), so it imports the brand
+   palette itself; the tint scales below derive from it. Declared inside
+   `@layer at.tokens`, as tokens.css is, so a brand CSS file with unlayered
+   declarations wins the cascade regardless of import order. */
+@import url("./palette.css");
+
 @layer at.tokens {
   :root {
-    --at-primary: #0f766e;
     --at-border-radius: 0.375rem;
     --at-primary-tint: hsl(from var(--at-primary) h calc(s - 30) 90);
     --at-primary-1: hsl(from var(--at-primary) h calc(s - 50) 94);
     --at-primary-3: hsl(from var(--at-primary) h calc(s - 15) 66);
     --at-primary-4: hsl(from var(--at-primary) h s calc(l + 8));
-    --at-secondary: #c2410c;
     --at-secondary-1: hsl(from var(--at-secondary) h calc(s - 50) 93);
     --at-secondary-2: hsl(from var(--at-secondary) h calc(s - 30) 77);
     --at-secondary-3: hsl(from var(--at-secondary) h calc(s - 15) 66);
     --at-secondary-4: hsl(from var(--at-secondary) h s calc(l + 8));
-    --at-tertiary: #4f46e5;
     --at-tertiary-1: hsl(from var(--at-tertiary) h calc(s - 50) 88);
     --at-tertiary-2: hsl(from var(--at-tertiary) h calc(s - 30) 74);
     --at-tertiary-3: hsl(from var(--at-tertiary) h calc(s - 15) 60);
     --at-tertiary-4: hsl(from var(--at-tertiary) h s calc(l + 5));
-    --at-white: #fff;
     --at-light-grey: #e6e6e6;
     --at-dark-grey: #0d0d0d;
 
@@ -42,12 +39,6 @@
        need it (the slide itself and a split layout's content column) and the
        print-view restoration at the end of this file needs a third copy. */
     --at-slide-padding: 4rem 5rem;
-
-    /* Ink on a brand fill, and its counterpart for emphasis. Mirrors
-       tokens.css (which carries the full explanation); repeated here because
-       deck.css is usable standalone. */
-    --at-on-primary: oklch(from var(--at-primary) clamp(0.16, (0.58 - l) * 1000, 1) 0 h);
-    --at-on-primary-alt: oklch(from var(--at-primary) clamp(0.16, (l - 0.58) * 1000, 1) 0 h);
 
     /* The header rule is deck-scoped rather than the --at-table-header-rule
      token base.css uses: tokens.css declares that one in this same layer,

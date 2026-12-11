@@ -1,0 +1,33 @@
+/* Brand palette: the theme's re-branding API, shared by tokens.css (site
+   pages) and deck.css (decks, which load without tokens.css). Override these
+   from a brand CSS file imported after the theme styles. Every semantic token
+   in tokens.css derives from --at-primary; --at-tertiary colours the info
+   tokens, and --at-secondary is used only by deck.css's tint scales.
+   Hover/active and the tint scales derive from the base colours via relative
+   colour syntax; brands with hand-tuned variants can override the derived
+   values directly. Black and white are fixed: the theme is always
+   dark-ink-on-light (and the inverse in dark mode). Declared inside
+   `@layer at.tokens` so a brand CSS file with unlayered declarations wins the
+   cascade regardless of import order. */
+@layer at.tokens {
+  :root {
+    --at-primary: #0f766e;
+    --at-secondary: #c2410c;
+    --at-tertiary: #4f46e5;
+    --at-white: #fff;
+
+    /* Ink for text sitting ON a brand fill, picked by the brand colour's own
+       lightness rather than assumed to be white: near-black once the fill is
+       light enough that white would drop under 4.5:1, white below that. The
+       clamp bounds are the two inks (0.16 is --at-dark-grey's lightness, 1 is
+       white) and the multiplier makes the switch snap rather than ramp. A
+       mid-lightness brand colour (both golds this theme is used with, for
+       instance) puts white at ~3.3:1, which is why this isn't a constant. */
+    --at-on-primary: oklch(from var(--at-primary) clamp(0.16, (0.58 - l) * 1000, 1) 0 h);
+
+    /* The other ink, for anything that has to separate itself from text
+       already sitting on a brand fill (deck impact slides use it for emphasis
+       and links). Same switch, opposite sense. */
+    --at-on-primary-alt: oklch(from var(--at-primary) clamp(0.16, (l - 0.58) * 1000, 1) 0 h);
+  }
+}

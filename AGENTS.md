@@ -18,10 +18,10 @@ defaults. Branding is data supplied by consumers.
 
 ## Brand architecture
 
-The re-branding API is the palette at the top of `styles/tokens.css`, which its
-header comment documents. `styles/deck.css` declares the same palette defaults
-and derives the deck tint scales from them. Brand CSS imported after theme CSS
-re-themes both site and decks.
+The re-branding API is the palette in `styles/palette.css`, which its header
+comment documents. `styles/tokens.css` and `styles/deck.css` both import it, so
+deck.css still works on its own. Brand CSS imported after theme CSS re-themes
+both site and decks.
 
 Components take branding as props: `logo`/`logoDark`/`favicon` have no defaults
 (Nav falls back to a text wordmark), and Footer renders only the data it is

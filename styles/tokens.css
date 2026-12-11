@@ -1,21 +1,11 @@
+/* The brand palette (the re-branding API) lives in palette.css. */
+@import url("./palette.css");
+
 @layer at.tokens {
   :root {
-    /* Brand palette — the theme's re-branding API. Override these from a
-       brand CSS file imported after the theme styles. Every semantic token
-       below derives from --at-primary; --at-tertiary colours the info
-       tokens, and --at-secondary is used only by deck.css's tint scales.
-       Hover/active
-       derive from the base colour via relative colour syntax; brands with
-       hand-tuned variants can override the derived values directly. Black
-       and white are fixed — the theme is always dark-ink-on-light (and the
-       inverse in dark mode). */
-    --at-primary: #0f766e;
     --at-primary-hover: oklch(from var(--at-primary) calc(l + 0.06) c h);
     --at-primary-active: oklch(from var(--at-primary) calc(l - 0.06) c h);
-    --at-secondary: #c2410c;
-    --at-tertiary: #4f46e5;
     --at-black: #000;
-    --at-white: #fff;
 
     /* Typography */
     --at-font-body:
@@ -101,20 +91,8 @@
     );
     --at-heading: var(--at-primary);
 
-    /* Ink for text sitting ON a brand fill, picked by the brand colour's own
-       lightness rather than assumed to be white: near-black once the fill is
-       light enough that white would drop under 4.5:1, white below that. The
-       clamp bounds are the two inks — 0.16 is --at-dark-grey's lightness, 1 is
-       white — and the multiplier just makes the switch snap rather than ramp.
-       A mid-lightness brand colour (both golds this theme is used with, for
-       instance) puts white at ~3.3:1, which is why this isn't a constant. */
-    --at-on-primary: oklch(from var(--at-primary) clamp(0.16, (0.58 - l) * 1000, 1) 0 h);
+    /* Ink on an accent fill: the same switch as --at-on-primary (palette.css). */
     --at-on-accent: oklch(from var(--at-accent) clamp(0.16, (0.58 - l) * 1000, 1) 0 h);
-
-    /* The other ink, for anything that has to separate itself from text
-       already sitting on a brand fill (deck impact slides use it for emphasis
-       and links). Same switch, opposite sense. */
-    --at-on-primary-alt: oklch(from var(--at-primary) clamp(0.16, (l - 0.58) * 1000, 1) 0 h);
     --at-accent: var(--at-primary);
     --at-accent-hover: var(--at-primary-hover);
     --at-accent-soft: light-dark(
