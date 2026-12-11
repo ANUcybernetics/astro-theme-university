@@ -26,12 +26,17 @@ declares the project as an ES module and gives you the usual Astro scripts:
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "typecheck": "astro check"
   }
 }
 ```
+
+`--force` clears Astro's content cache before each build. That cache does not
+notice a changed remark or rehype plugin, so a theme upgrade could otherwise
+ship markdown rendered by the old one (CI usually restores
+`node_modules/.astro`). The image cache is kept.
 
 Next to it, a `pnpm-workspace.yaml` that tells pnpm which install scripts may
 run. Without it, the first install stops with "Ignored build scripts":

@@ -6,7 +6,7 @@
     "predev": "node ../scripts/extract-props.ts",
     "dev": "astro dev",
     "prebuild": "node ../scripts/extract-props.ts",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "pretypecheck": "node ../scripts/extract-props.ts",
     "typecheck": "astro check"
