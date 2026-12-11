@@ -140,6 +140,8 @@ const Heading = headingLevel;
 </div>
 
 <script>
+  import { matchesQuery } from "../match-card-items.js";
+
   function initializeCardFilter(root: HTMLElement) {
     const input = root.querySelector<HTMLInputElement>("[data-at-card-filter-input]");
     const results = root.querySelector<HTMLElement>("[data-at-card-filter-results]");
@@ -150,11 +152,9 @@ const Heading = headingLevel;
 
     function update() {
       const query = input.value.trim();
-      const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
       let visible = 0;
       for (const card of cards) {
-        const haystack = card.dataset.atCardSearch ?? "";
-        const matches = tokens.every((token) => haystack.includes(token));
+        const matches = matchesQuery(card.dataset.atCardSearch ?? "", query);
         card.hidden = !matches;
         if (matches) visible += 1;
       }

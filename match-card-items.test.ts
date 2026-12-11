@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type CardItem, matchCardItems } from "./match-card-items.js";
+import { type CardItem, cardSearchText, matchesQuery } from "./match-card-items.js";
 
 const items: CardItem[] = [
   {
@@ -33,7 +33,10 @@ const items: CardItem[] = [
   },
 ];
 
-describe("matchCardItems", () => {
+const matchCardItems = (cards: CardItem[], query: string) =>
+  cards.filter((card) => matchesQuery(cardSearchText(card), query));
+
+describe("matchesQuery", () => {
   test("returns all items for empty query", () => {
     expect(matchCardItems(items, "")).toEqual(items);
   });
@@ -89,17 +92,6 @@ describe("matchCardItems", () => {
 
   test("returns empty array when only some tokens match", () => {
     expect(matchCardItems(items, "tool xyzzy")).toEqual([]);
-  });
-
-  test("preserves the input order in the filtered output", () => {
-    const result = matchCardItems(items, "concept");
-    expect(result.map((i) => i.title)).toEqual(["Agent loops", "Tool use"]);
-  });
-
-  test("does not mutate the input array", () => {
-    const snapshot = JSON.stringify(items);
-    matchCardItems(items, "agent");
-    expect(JSON.stringify(items)).toBe(snapshot);
   });
 
   test("handles items with no description or tags", () => {

@@ -25,8 +25,8 @@ export interface CardItem {
   imageAlt?: string;
 }
 
-/** Normalized searchable text shared by the pure matcher and the progressively
- * enhanced card-grid component. */
+/** A card's searchable text: title, description, tags and badges, lower-cased.
+ *  FilterableCardGrid renders it into each card's `data-at-card-search`. */
 export function cardSearchText(item: CardItem): string {
   return [item.title, item.description ?? "", ...(item.tags ?? []), ...(item.badges ?? [])]
     .join(" ")
@@ -34,18 +34,13 @@ export function cardSearchText(item: CardItem): string {
 }
 
 /**
- * Filter an array of {@link CardItem} by a free-text query.
- *
- * The query is split on whitespace into tokens, lower-cased, and every token
- * must appear somewhere in the item's title, description, tags, or badges
- * (AND semantics). Matching is case-insensitive and substring-based. Input
- * order is preserved and the input array is not mutated.
+ * Whether a card's search text (see {@link cardSearchText}) matches a
+ * free-text query: the query is split on whitespace into lower-cased tokens,
+ * and every token must appear somewhere in the text (AND semantics, substring
+ * matching). An empty query matches every card. FilterableCardGrid's script
+ * filters with it.
  */
-export function matchCardItems<T extends CardItem>(items: T[], query: string): T[] {
+export function matchesQuery(searchText: string, query: string): boolean {
   const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return [...items];
-  return items.filter((item) => {
-    const haystack = cardSearchText(item);
-    return tokens.every((token) => haystack.includes(token));
-  });
+  return tokens.every((token) => searchText.includes(token));
 }
