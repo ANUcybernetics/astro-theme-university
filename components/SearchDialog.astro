@@ -81,9 +81,6 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
   }
 
   function initializeSearchDialog(dialog: HTMLDialogElement) {
-    if (dialog.dataset.atSearchInitialized === "true") return;
-    dialog.dataset.atSearchInitialized = "true";
-
     const input = dialog.querySelector<HTMLInputElement>("[data-at-search-input]");
     const results = dialog.querySelector<HTMLUListElement>("[data-at-search-results]");
     const status = dialog.querySelector<HTMLElement>("[data-at-search-status]");
@@ -193,32 +190,24 @@ const pagefindBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
     });
   }
 
-  function initializeSearchDialogs() {
-    document
-      .querySelectorAll<HTMLDialogElement>("[data-at-search-dialog]")
-      .forEach((dialog) => initializeSearchDialog(dialog));
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("[data-at-search-dialog]")) {
+    initializeSearchDialog(dialog);
   }
 
   function activeSearchDialog(): HTMLDialogElement | null {
     return document.querySelector<HTMLDialogElement>("[data-at-search-dialog]");
   }
 
-  if (document.documentElement.dataset.atSearchGlobalInitialized !== "true") {
-    document.documentElement.dataset.atSearchGlobalInitialized = "true";
-    document.addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        const dialog = activeSearchDialog();
-        if (!dialog) return;
-        event.preventDefault();
-        if (dialog.open) dialog.close();
-        else dialog.dispatchEvent(new CustomEvent("at-search-show"));
-      }
-    });
-    document.addEventListener("at-search-open", () => {
-      activeSearchDialog()?.dispatchEvent(new CustomEvent("at-search-show"));
-    });
-  }
-
-  initializeSearchDialogs();
-  document.addEventListener("astro:page-load", initializeSearchDialogs);
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const dialog = activeSearchDialog();
+      if (!dialog) return;
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else dialog.dispatchEvent(new CustomEvent("at-search-show"));
+    }
+  });
+  document.addEventListener("at-search-open", () => {
+    activeSearchDialog()?.dispatchEvent(new CustomEvent("at-search-show"));
+  });
 </script>

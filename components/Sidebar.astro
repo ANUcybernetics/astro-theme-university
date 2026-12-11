@@ -21,7 +21,7 @@ const { sections, currentPath, label = "Page sections" } = Astro.props;
     complementary landmark there violates axe's
     landmark-complementary-is-top-level. The landmark is the labelled
     <nav> within — section navigation is nav semantics anyway. */}
-<div class="at-sidebar" transition:animate="none">
+<div class="at-sidebar">
   <nav aria-label={label}>
     <ul>
       {sections

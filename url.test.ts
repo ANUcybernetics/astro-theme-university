@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isCurrentLink, withBase } from "./url.js";
+import { cardTitleTransitionName, isCurrentLink, withBase } from "./url.js";
 
 describe("withBase", () => {
   test("prefixes internal absolute paths", () => {
@@ -83,5 +83,16 @@ describe("isCurrentLink", () => {
 
   test("external links never match", () => {
     expect(isCurrentLink("/", "https://example.com/", "/")).toBe(false);
+  });
+});
+
+describe("cardTitleTransitionName", () => {
+  test("names a path by its segments", () => {
+    expect(cardTitleTransitionName("/site/topics/week-1/")).toBe("card-title-site-topics-week-1");
+    expect(cardTitleTransitionName("/")).toBe("card-title-");
+  });
+
+  test("replaces characters a CSS identifier can't hold", () => {
+    expect(cardTitleTransitionName("/notes/v1.2/a%20b")).toBe("card-title-notes-v1-2-a-20b");
   });
 });

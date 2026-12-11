@@ -36,6 +36,16 @@ describe("Card", () => {
     expect(html).toContain("Link Card");
   });
 
+  test("names a linked card's title for the view transition, inline and without a style block", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Card, {
+      props: { title: "Link Card", href: "/about/" },
+    });
+
+    expect(html).toContain('style="view-transition-name: card-title-about"');
+    expect(html).not.toContain("<style");
+  });
+
   test("renders the actions slot outside the card's link", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(Card, {

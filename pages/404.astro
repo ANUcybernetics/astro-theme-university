@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import Icon from "../components/Icon.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import "astro-theme-university/styles/base.css";
@@ -12,8 +11,7 @@ import "astro-theme-university/styles/components.css";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Page not found</title>
-    <ClientRouter />
-    <script is:inline data-astro-rerun>
+    <script is:inline>
       (function () {
         var t =
           localStorage.getItem("at-theme") ||
@@ -41,17 +39,11 @@ import "astro-theme-university/styles/components.css";
     </main>
 
     <script>
-      function setupSearchTrigger() {
-        for (const trigger of document.querySelectorAll("[data-search-trigger]")) {
-          if (trigger.hasAttribute("data-at-search-trigger-initialized")) continue;
-          trigger.setAttribute("data-at-search-trigger-initialized", "true");
-          trigger.addEventListener("click", function () {
-            document.dispatchEvent(new CustomEvent("at-search-open"));
-          });
-        }
+      for (const trigger of document.querySelectorAll("[data-search-trigger]")) {
+        trigger.addEventListener("click", () => {
+          document.dispatchEvent(new CustomEvent("at-search-open"));
+        });
       }
-      setupSearchTrigger();
-      document.addEventListener("astro:page-load", setupSearchTrigger);
     </script>
     <style>
       .at-404 {

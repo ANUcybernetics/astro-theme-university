@@ -2,6 +2,7 @@
 import BaseLayout, { type BaseLayoutProps } from "./BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import { resolveHeroImage } from "../images.js";
+import { cardTitleTransitionName } from "../url.js";
 
 export interface ContentLayoutProps extends BaseLayoutProps {
   /** Lead text displayed below the title. */
@@ -14,7 +15,7 @@ const { title, description, heroImage, heroImageAlt, ...baseProps } = Astro.prop
 // Resolve string forms (/src/assets paths, http(s) URLs) before handing the
 // image to Hero, whose props don't admit bare strings.
 const resolvedHeroImage = resolveHeroImage(heroImage);
-const transitionName = `card-title-${Astro.url.pathname.replace(/^\/|\/$/g, "").replace(/\//g, "-")}`;
+const transitionName = cardTitleTransitionName(Astro.url.pathname);
 ---
 
 <BaseLayout title={title} description={description ?? undefined} {...baseProps}>
@@ -28,7 +29,7 @@ const transitionName = `card-title-${Astro.url.pathname.replace(/^\/|\/$/g, "").
       transitionName={transitionName}
     />
   )}
-  {!resolvedHeroImage && <h1 transition:name={transitionName}>{title}</h1>}
+  {!resolvedHeroImage && <h1 style={`view-transition-name: ${transitionName}`}>{title}</h1>}
   {description && <p class="lead">{description}</p>}
   <slot />
 </BaseLayout>

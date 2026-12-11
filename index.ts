@@ -284,6 +284,13 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           updateConfig({ integrations: extraIntegrations });
         }
 
+        // Prefetch every link on hover unless the site configures prefetch
+        // itself, so a cross-document view transition rarely waits on the
+        // network.
+        if (config.prefetch === undefined) {
+          updateConfig({ prefetch: { prefetchAll: true } });
+        }
+
         if (shouldAddFonts) {
           const existingFontNames = new Set(
             (config.fonts ?? []).map((f: { name: string }) => f.name),

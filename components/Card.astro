@@ -4,7 +4,7 @@ import type { ImageMetadata, ImageOutputFormat } from "astro";
 import { imageFormat as themeImageFormat } from "virtual:astro-theme-university/images";
 import { isRemoteImage } from "../images.js";
 import type { RemoteImage } from "../types.js";
-import { withBase } from "../url.js";
+import { cardTitleTransitionName, withBase } from "../url.js";
 
 export type HeadingLevel = "h2" | "h3" | "h4";
 
@@ -75,9 +75,7 @@ const hasActions = Astro.slots.has("actions");
 const stretched = Boolean(href) && hasActions;
 const Tag = href && !stretched ? "a" : "div";
 const Heading = headingLevel;
-const transitionName = href
-  ? `card-title-${href.replace(/^\/|\/$/g, "").replace(/\//g, "-")}`
-  : undefined;
+const transitionName = href ? cardTitleTransitionName(href) : undefined;
 ---
 
 {/* href only where it means something: on a stretched card it belongs to the
@@ -109,7 +107,10 @@ const transitionName = href
     />
   </div>}
   <div class="at-card-body">
-    <Heading class="at-card-title" transition:name={transitionName}>
+    <Heading
+      class="at-card-title"
+      style={transitionName && `view-transition-name: ${transitionName}`}
+    >
       {stretched ? <a class="at-card-title-link" href={href}>{title}</a> : title}
     </Heading>
     <slot />

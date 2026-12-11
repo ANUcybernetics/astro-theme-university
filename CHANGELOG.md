@@ -2,6 +2,26 @@
 
 ## 0.26.0
 
+**Native view transitions; no client router.** Pages use cross-document view
+transitions (`@view-transition { navigation: auto; }` in `base.css`, off under
+`prefers-reduced-motion`) instead of Astro's `<ClientRouter />`. A card's title
+morphs into the title of the page it links to, through an inline
+`view-transition-name`, so a listing page carries no per-card `<style>` block.
+Browsers without cross-document view transitions get ordinary navigations. Every
+navigation is a full page load, and the theme's scripts run once per load. The
+theme sets `prefetch: { prefetchAll: true }` when the site leaves `prefetch`
+unset, matching the hover prefetch the client router enabled. Breaking:
+
+- BaseLayout's `clientRouter` prop is removed; drop it from any call
+- `astro:page-load`, `astro:after-swap` and the other client-router events do
+  not fire: a site script that listens for them runs its setup at the top level
+  of its module `<script>` instead
+- `transition:name`, `transition:animate` and `transition:persist` in a site's
+  own components have no effect without the client router; use
+  `view-transition-name` in CSS or an inline style
+- Hero's `transitionName` prop is set as an inline `view-transition-name`, so it
+  must be a valid CSS identifier
+
 **The nav works before and without script.** The desktop links are clickable and
 focusable before the nav script runs. The collapsed mobile list is hidden in CSS
 keyed off the toggle's `aria-expanded`, which is all the script sets. With

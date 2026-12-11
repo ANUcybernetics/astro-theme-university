@@ -141,8 +141,6 @@ const Heading = headingLevel;
 
 <script>
   function initializeCardFilter(root: HTMLElement) {
-    if (root.dataset.atCardFilterInitialized === "true") return;
-    root.dataset.atCardFilterInitialized = "true";
     const input = root.querySelector<HTMLInputElement>("[data-at-card-filter-input]");
     const results = root.querySelector<HTMLElement>("[data-at-card-filter-results]");
     const status = root.querySelector<HTMLElement>("[data-at-card-filter-status]");
@@ -178,28 +176,20 @@ const Heading = headingLevel;
     });
   }
 
-  function initializeCardFilters() {
-    document
-      .querySelectorAll<HTMLElement>("[data-at-card-filter]")
-      .forEach((root) => initializeCardFilter(root));
+  for (const root of document.querySelectorAll<HTMLElement>("[data-at-card-filter]")) {
+    initializeCardFilter(root);
   }
 
-  if (document.documentElement.dataset.atCardFilterGlobalInitialized !== "true") {
-    document.documentElement.dataset.atCardFilterGlobalInitialized = "true";
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.matches("input, textarea, [contenteditable=true]")) return;
-      const input = [
-        ...document.querySelectorAll<HTMLInputElement>("[data-at-card-filter-input]"),
-      ].find((candidate) => candidate.getClientRects().length > 0);
-      if (!input) return;
-      event.preventDefault();
-      input.focus();
-      input.select();
-    });
-  }
-
-  initializeCardFilters();
-  document.addEventListener("astro:page-load", initializeCardFilters);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.matches("input, textarea, [contenteditable=true]")) return;
+    const input = [
+      ...document.querySelectorAll<HTMLInputElement>("[data-at-card-filter-input]"),
+    ].find((candidate) => candidate.getClientRects().length > 0);
+    if (!input) return;
+    event.preventDefault();
+    input.focus();
+    input.select();
+  });
 </script>

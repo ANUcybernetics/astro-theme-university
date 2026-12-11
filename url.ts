@@ -36,3 +36,11 @@ export function isCurrentLink(
   if (current === target) return true;
   return target !== trimTrailingSlashes(withBase("/", base)) && current.startsWith(`${target}/`);
 }
+
+/** The view-transition-name that pairs a card linking to `path` with the title
+ *  of the page served at `path`, so the one morphs into the other. Characters
+ *  that aren't valid in a CSS identifier become hyphens. */
+export function cardTitleTransitionName(path: string): string {
+  const slug = path.replace(/^\/|\/$/g, "").replace(/\//g, "-");
+  return `card-title-${slug}`.replace(/[^\w\u0080-\uFFFF-]/g, "-");
+}

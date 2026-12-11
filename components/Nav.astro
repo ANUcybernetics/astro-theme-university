@@ -132,23 +132,15 @@ const currentPath = Astro.url.pathname;
 </nav>
 
 <script>
-  function setupNav() {
-    for (const toggle of document.querySelectorAll(".at-nav-toggle")) {
-      if (toggle.hasAttribute("data-at-nav-initialized")) continue;
-      toggle.setAttribute("data-at-nav-initialized", "true");
-      toggle.addEventListener("click", function () {
-        const expanded = this.getAttribute("aria-expanded") === "true";
-        this.setAttribute("aria-expanded", String(!expanded));
-      });
-    }
-    for (const trigger of document.querySelectorAll("[data-search-trigger]")) {
-      if (trigger.hasAttribute("data-at-search-trigger-initialized")) continue;
-      trigger.setAttribute("data-at-search-trigger-initialized", "true");
-      trigger.addEventListener("click", function () {
-        document.dispatchEvent(new CustomEvent("at-search-open"));
-      });
-    }
+  for (const toggle of document.querySelectorAll(".at-nav-toggle")) {
+    toggle.addEventListener("click", () => {
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+    });
   }
-  setupNav();
-  document.addEventListener("astro:page-load", setupNav);
+  for (const trigger of document.querySelectorAll("[data-search-trigger]")) {
+    trigger.addEventListener("click", () => {
+      document.dispatchEvent(new CustomEvent("at-search-open"));
+    });
+  }
 </script>

@@ -1,7 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { Font } from "astro:assets";
-import { ClientRouter } from "astro:transitions";
 import { fontVariables, preloadFontVariables } from "virtual:astro-theme-university/fonts";
 import { citation, llmsTxtHref } from "virtual:astro-theme-university/llms";
 import { citationJsonLd, citationLink } from "../citation.js";
@@ -49,8 +48,6 @@ export interface BaseLayoutProps {
    *  when a host framework, such as a CMS head component in the `head` slot,
    *  owns SEO meta, so the page doesn't carry two sets. */
   seoMeta?: boolean;
-  /** Enable Astro's `<ClientRouter>` for view transitions between pages. */
-  clientRouter?: boolean;
 
   /** Hero section heading text. When provided, renders a Hero component. */
   heroTitle?: string;
@@ -126,7 +123,6 @@ const {
   links = [],
   search,
   seoMeta = true,
-  clientRouter = true,
 
   heroTitle,
   heroImage,
@@ -227,8 +223,9 @@ const citeAs = citation ? citationLink(citation) : undefined;
       />
     )}
     {citeAs && <link rel="cite-as" href={citeAs} />}
-    {clientRouter && <ClientRouter />}
-    {colorScheme === "auto" && <script is:inline data-astro-rerun>
+    {/* Applies the stored (or system) theme before first paint on every page
+        load. The footer toggle's script labels the button to match. */}
+    {colorScheme === "auto" && <script is:inline>
       (function () {
         var t =
           localStorage.getItem("at-theme") ||
@@ -236,11 +233,6 @@ const citeAs = citation ? citationLink(citation) : undefined;
         document.documentElement.dataset.theme = t;
         var schemeMeta = document.querySelector('meta[name="color-scheme"]');
         if (schemeMeta) schemeMeta.content = t;
-        document.querySelectorAll(".at-footer-theme-toggle").forEach(function (btn) {
-          var label = t === "dark" ? btn.dataset.labelLight : btn.dataset.labelDark;
-          btn.setAttribute("aria-label", label);
-          btn.setAttribute("title", label);
-        });
       })();
     </script>}
     <slot name="head" />

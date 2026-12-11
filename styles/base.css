@@ -25,6 +25,16 @@
   display: none !important;
 }
 
+/* Same-origin navigations between theme pages cross-fade, and elements that
+   share a view-transition-name on both pages (a card title and the page title
+   it links to) morph. Browsers without cross-document view transitions, and
+   readers who prefer reduced motion, get ordinary navigations. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 @layer at.base {
   *,
   *::before,

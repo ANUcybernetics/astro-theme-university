@@ -23,7 +23,8 @@ export interface HeroProps {
    *  option, itself `"webp"` unless the site opts into something else. Ignored
    *  for an SVG source, which is always passed through unrasterised. */
   imageFormat?: ImageOutputFormat;
-  /** View transition name for the heading element. */
+  /** `view-transition-name` for the heading element (a CSS identifier,
+   *  unique on the page). */
   transitionName?: string;
 }
 
@@ -84,6 +85,8 @@ const sizing = isVector ? {} : { widths: heroWidths, sizes: imageSizes, width: h
     />
   )}
   <div class="at-hero-content">
-    <h1 class="at-hero-title" transition:name={transitionName}>{title}</h1>
+    <h1 class="at-hero-title" style={transitionName && `view-transition-name: ${transitionName}`}>
+      {title}
+    </h1>
   </div>
 </section>
