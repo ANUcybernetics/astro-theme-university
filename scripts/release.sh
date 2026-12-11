@@ -53,13 +53,15 @@ fi
 
 echo "astro-theme-university: $old -> $new (tag: $tag)"
 
-# examples/base is what a new consumer copies, so its self-pin has to name the
-# tag being cut. tests/examples.test.ts rewrites the dep to file:$REPO_ROOT
-# before building, so a stale pin here breaks nothing and nothing catches it —
-# it sat on v0.7.0 for three minors. Bump it as part of the release instead.
+# examples/base is what a new consumer copies, so its pins have to name the
+# tag being cut and the astromotion tag the theme is built against.
+# tests/examples.test.ts rewrites the theme dep to file:$REPO_ROOT before
+# building, so nothing else catches a stale pin here.
 example_pkg="examples/base/package.json"
 jq --arg spec "git+https://github.com/ANUcybernetics/astro-theme-university.git#${tag}" \
-  '.dependencies["astro-theme-university"] = $spec' "$example_pkg" > "$example_pkg.tmp"
+  --arg astromotion "$(jq -r .devDependencies.astromotion package.json)" \
+  '.dependencies["astro-theme-university"] = $spec | .dependencies.astromotion = $astromotion' \
+  "$example_pkg" > "$example_pkg.tmp"
 mv "$example_pkg.tmp" "$example_pkg"
 
 git add package.json "$example_pkg"
