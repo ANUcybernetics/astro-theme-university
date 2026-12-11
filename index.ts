@@ -553,10 +553,11 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
             const reuse = reused > 0 ? ` (${reused} unchanged, reused from cache)` : "";
             logger.info(`Checked ${checked} pages${reuse} — no accessibility violations.`);
           } else {
-            const lines = violations.slice(0, 30).map((v) => {
-              const docUrl = `https://dequeuniversity.com/rules/axe/4.11/${v.id}`;
-              return `  ${v.page}: ${v.id} (${v.impact}) — ${v.description}\n    ${docUrl}`;
-            });
+            const lines = violations
+              .slice(0, 30)
+              .map(
+                (v) => `  ${v.page}: ${v.id} (${v.impact}) — ${v.description}\n    ${v.helpUrl}`,
+              );
             if (violations.length > 30) lines.push(`  ... and ${violations.length - 30} more`);
             throw new Error(
               `Found ${violations.length} accessibility violation(s):\n${lines.join("\n")}`,

@@ -11,6 +11,8 @@ export interface A11yViolation {
   id: string;
   impact: string | null;
   description: string;
+  /** axe's documentation page for the rule. */
+  helpUrl: string;
   nodes: number;
 }
 
@@ -38,7 +40,7 @@ interface A11yCache {
 // Bump when the scan's semantics change outside axe-core itself (e.g. the
 // worker's redirect-stub detection), which silently invalidates every entry.
 // axe-core upgrades are caught separately via the recorded axeVersion.
-const CACHE_SCHEMA_VERSION = 1;
+const CACHE_SCHEMA_VERSION = 2;
 
 const axeVersion: string = createRequire(import.meta.url)("axe-core/package.json").version;
 

@@ -37,6 +37,10 @@ describe("checkA11y", () => {
     const { violations } = await checkA11y(tmpDir);
     const ids = violations.map((v) => v.id);
     expect(ids).toContain("html-has-lang");
+    const langViolation = violations.find((v) => v.id === "html-has-lang");
+    expect(langViolation?.helpUrl).toMatch(
+      /^https:\/\/dequeuniversity\.com\/rules\/axe\/.+\/html-has-lang/,
+    );
   });
 
   fsTest("detects missing image alt text", async ({ tmpDir }) => {

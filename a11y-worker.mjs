@@ -16,8 +16,7 @@ const { JSDOM, VirtualConsole } = jsdom;
 const { distDir } = workerData;
 
 // Matches <meta http-equiv="refresh" content="0;url=…"> (quotes optional), the
-// signature Astro writes for a configured redirect. Kept in sync with the same
-// check in a11y-checker.ts.
+// signature Astro writes for a configured redirect.
 function isRedirectStub(html) {
   return /<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b/i.test(html);
 }
@@ -46,6 +45,7 @@ async function runAxe(html) {
       id: v.id,
       impact: v.impact ?? null,
       description: v.description,
+      helpUrl: v.helpUrl,
       nodes: v.nodes.length,
     }));
   } finally {
