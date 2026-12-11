@@ -41,7 +41,7 @@ export function extractDefaultsFromAST(sourceFile: SourceFile): Record<string, s
     if (initText !== "Astro.props") continue;
 
     const nameNode = varDecl.getNameNode();
-    if (!Node.isObjectBindingPattern(nameNode)) continue;
+    if (!nameNode.isKind(SyntaxKind.ObjectBindingPattern)) continue;
 
     for (const element of nameNode.getElements()) {
       const elementInit = element.getInitializer();
@@ -61,13 +61,6 @@ function getJsDocDescription(prop: PropertySignature): string | undefined {
   return jsDocs[0].getDescription().trim() || undefined;
 }
 
-function serializeType(prop: PropertySignature): string {
-  const typeNode = prop.getTypeNode();
-  if (typeNode) return typeNode.getText();
-  const type = prop.getType();
-  return type.getText(prop);
-}
-
 function extractPropsFromInterface(
   intf: ReturnType<ReturnType<typeof Project.prototype.createSourceFile>["getInterface"]>,
   defaults: Record<string, string>,
@@ -77,7 +70,7 @@ function extractPropsFromInterface(
     const name = prop.getName();
     const info: PropInfo = {
       name,
-      type: serializeType(prop),
+      type: prop.getTypeNodeOrThrow().getText(),
       required: !prop.hasQuestionToken(),
     };
     if (defaults[name] !== undefined) {
