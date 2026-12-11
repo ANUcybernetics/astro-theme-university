@@ -183,14 +183,12 @@
 
   .at-nav-links-wrapper {
     display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.3s ease;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.3s ease,
+      visibility 0.3s;
     width: 100%;
     order: 3;
-  }
-
-  .at-nav:has(.at-nav-toggle[aria-expanded="true"]) .at-nav-links-wrapper {
-    grid-template-rows: 1fr;
   }
 
   .at-nav-links {
@@ -199,7 +197,7 @@
     gap: var(--at-spacing-xs);
     overflow: hidden;
     margin: 0;
-    padding: 0;
+    padding: var(--at-spacing-sm) 0;
     list-style: none;
 
     & a {
@@ -224,8 +222,26 @@
     }
   }
 
-  .at-nav:has(.at-nav-toggle[aria-expanded="true"]) .at-nav-links {
-    padding: var(--at-spacing-sm) 0;
+  /* The narrow layout collapses the links behind the toggle, which the nav
+     script opens. Hidden visibility (applied once the collapse finishes)
+     takes them out of the tab order and the accessibility tree. Without
+     scripting the toggle can't work, so it is hidden and the links stay
+     open. */
+  @media (width < 640px) and (scripting: enabled) {
+    .at-nav:has(.at-nav-toggle[aria-expanded="false"]) .at-nav-links-wrapper {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+    }
+
+    .at-nav:has(.at-nav-toggle[aria-expanded="false"]) .at-nav-links {
+      padding-block: 0;
+    }
+  }
+
+  @media (scripting: none) {
+    .at-nav-toggle {
+      display: none;
+    }
   }
 
   /* Push non-brand items to the end */

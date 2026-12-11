@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { withBase } from "./url.js";
+import { isCurrentLink, withBase } from "./url.js";
 
 describe("withBase", () => {
   test("prefixes internal absolute paths", () => {
@@ -54,5 +54,34 @@ describe("withBase", () => {
 
   test("handles single-segment base", () => {
     expect(withBase("/about/", "/docs")).toBe("/docs/about/");
+  });
+});
+
+describe("isCurrentLink", () => {
+  test("the home link matches only the site root", () => {
+    expect(isCurrentLink("/", "/", "/")).toBe(true);
+    expect(isCurrentLink("/about/", "/", "/")).toBe(false);
+  });
+
+  test("the home link matches only the root under a base path", () => {
+    expect(isCurrentLink("/site/", "/", "/site/")).toBe(true);
+    expect(isCurrentLink("/site", "/", "/site/")).toBe(true);
+    expect(isCurrentLink("/site/blog/", "/", "/site/")).toBe(false);
+  });
+
+  test("a section link matches its page and the pages below it", () => {
+    expect(isCurrentLink("/blog/", "/blog/", "/")).toBe(true);
+    expect(isCurrentLink("/blog", "/blog/", "/")).toBe(true);
+    expect(isCurrentLink("/blog/first-post/", "/blog", "/")).toBe(true);
+    expect(isCurrentLink("/site/blog/first-post/", "/blog/", "/site/")).toBe(true);
+  });
+
+  test("a section link does not match a sibling sharing its prefix", () => {
+    expect(isCurrentLink("/blogroll/", "/blog", "/")).toBe(false);
+    expect(isCurrentLink("/site/blogroll/", "/blog/", "/site/")).toBe(false);
+  });
+
+  test("external links never match", () => {
+    expect(isCurrentLink("/", "https://example.com/", "/")).toBe(false);
   });
 });

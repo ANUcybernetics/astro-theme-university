@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.0
+
+**The nav works before and without script.** The desktop links are clickable and
+focusable before the nav script runs. The collapsed mobile list is hidden in CSS
+keyed off the toggle's `aria-expanded`, which is all the script sets. With
+scripting off the toggle is hidden and the mobile links show open. The current
+link is matched by whole path segments, and the home link only on the home page:
+under a base path Home is current on the home page alone, and `/blog` is not
+current on `/blogroll/`.
+
 ## 0.25.0
 
 **Label–value lists lay themselves out.** A `<dl>` with no class is a two-column

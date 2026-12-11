@@ -59,10 +59,12 @@ import Nav from "astro-theme-university/components/Nav.astro";
 
 The component handles several concerns automatically:
 
-- **Active link detection** --- the current page's link receives
-  `aria-current="page"` based on URL path matching.
+- **Active link detection** --- a link receives `aria-current="page"` on its own
+  page and the pages below it, matched by whole path segments; the home link
+  only on the home page.
 - **Mobile menu** --- below 640px, links move behind a hamburger toggle button
-  that updates `aria-expanded`.
+  that updates `aria-expanded`. With scripting off the toggle is hidden and the
+  links show open.
 - **Search** --- the optional search button opens a native dialog backed by the
   site's Pagefind index; <kbd>Cmd/Ctrl+K</kbd> works globally.
 - **Brand mark** --- with no `logo` prop, the site `name` renders as a text

@@ -61,4 +61,22 @@ describe("Nav", () => {
     // labels it wasn't given stay English
     expect(html).toContain('aria-label="Search results"');
   });
+
+  test("marks the current section and leaves the links reachable without script", async () => {
+    const container = await createContainer();
+    const html = await container.renderToString(Nav, {
+      props: {
+        name: "Test",
+        links: [
+          { text: "Home", href: "/" },
+          { text: "Blog", href: "/blog/" },
+          { text: "Blogroll", href: "/blogroll/" },
+        ],
+      },
+      request: new Request("https://example.com/blog/first-post/"),
+    });
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/blog\/" aria-current="page"/);
+    expect(html).not.toMatch(/\binert\b/);
+  });
 });

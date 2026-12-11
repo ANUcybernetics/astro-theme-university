@@ -19,3 +19,20 @@ export function withBase(href: string, base: string = metaBaseUrl ?? "/"): strin
   if (href.startsWith(b + "/") || href === b) return href;
   return b + href;
 }
+
+const trimTrailingSlashes = (path: string) => path.replace(/\/+$/, "");
+
+/** Whether a nav link to `href` marks the page at `currentPath` as current.
+ *  The site root matches only itself; any other link matches its own page and
+ *  the pages below it, by whole path segments (`/blog` is not current on
+ *  `/blogroll/`). */
+export function isCurrentLink(
+  currentPath: string,
+  href: string,
+  base: string = metaBaseUrl ?? "/",
+): boolean {
+  const current = trimTrailingSlashes(currentPath);
+  const target = trimTrailingSlashes(withBase(href, base));
+  if (current === target) return true;
+  return target !== trimTrailingSlashes(withBase("/", base)) && current.startsWith(`${target}/`);
+}

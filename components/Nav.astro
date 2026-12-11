@@ -3,7 +3,7 @@ import Icon from "./Icon.astro";
 import SearchDialog from "./SearchDialog.astro";
 import type { NavLink } from "../types.js";
 import { type ThemeLabels, resolveLabels } from "../labels.js";
-import { withBase } from "../url.js";
+import { isCurrentLink, withBase } from "../url.js";
 
 export interface NavProps {
   /** Site name — rendered as a text wordmark when no logo is provided,
@@ -105,18 +105,16 @@ const currentPath = Astro.url.pathname;
           <Icon name="menu" size={20} class="at-nav-icon-open" />
           <Icon name="xmark" size={20} class="at-nav-icon-close" />
         </button>
-        <div class="at-nav-links-wrapper" inert>
+        <div class="at-nav-links-wrapper">
           <ul class="at-nav-links" id="at-nav-menu" role="list">
-            {links.map((link) => {
-              const resolved = withBase(link.href);
-              const isActive =
-                currentPath === resolved || (resolved !== "/" && currentPath.startsWith(resolved));
-              return <li>
-                <a href={resolved} aria-current={isActive ? "page" : undefined}>
-                  {link.text}
-                </a>
-              </li>;
-            })}
+            {links.map((link) => <li>
+              <a
+                href={withBase(link.href)}
+                aria-current={isCurrentLink(currentPath, link.href) ? "page" : undefined}
+              >
+                {link.text}
+              </a>
+            </li>)}
           </ul>
         </div>
       </>
@@ -141,8 +139,6 @@ const currentPath = Astro.url.pathname;
       toggle.addEventListener("click", function () {
         const expanded = this.getAttribute("aria-expanded") === "true";
         this.setAttribute("aria-expanded", String(!expanded));
-        const wrapper = this.closest(".at-nav")?.querySelector(".at-nav-links-wrapper");
-        if (wrapper) wrapper.inert = expanded;
       });
     }
     for (const trigger of document.querySelectorAll("[data-search-trigger]")) {
@@ -151,22 +147,6 @@ const currentPath = Astro.url.pathname;
       trigger.addEventListener("click", function () {
         document.dispatchEvent(new CustomEvent("at-search-open"));
       });
-    }
-    function syncNavInert() {
-      for (const wrapper of document.querySelectorAll(".at-nav-links-wrapper")) {
-        const toggle = wrapper.closest(".at-nav")?.querySelector(".at-nav-toggle");
-        if (!toggle || getComputedStyle(toggle).display === "none") {
-          wrapper.inert = false;
-        } else {
-          const expanded = toggle.getAttribute("aria-expanded") === "true";
-          wrapper.inert = !expanded;
-        }
-      }
-    }
-    syncNavInert();
-    if (document.documentElement.dataset.atNavMediaInitialized !== "true") {
-      document.documentElement.dataset.atNavMediaInitialized = "true";
-      matchMedia("(width >= 640px)").addEventListener("change", syncNavInert);
     }
   }
   setupNav();
