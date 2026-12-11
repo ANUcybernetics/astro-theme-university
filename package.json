@@ -110,7 +110,7 @@
     "@e18e/eslint-plugin": "^0.8.1",
     "@iconify-json/iconoir": "^1.2.12",
     "@types/unist": "^3.0.3",
-    "astro": "^7.4.13",
+    "astro": "^7.5.0",
     "astromotion": "github:ANUcybernetics/astromotion#v0.41.0",
     "emdash": "^1.7.1",
     "eslint-plugin-no-only-tests": "^3.4.0",

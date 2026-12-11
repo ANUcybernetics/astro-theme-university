@@ -24,6 +24,11 @@ page `data-pagefind-ignore="all"`, so Pagefind leaves it out, without the
 `noindex` and llms.txt exclusion that come with `unlisted`. Pages 2+ of a
 paginated listing are the case it is for.
 
+**Built and tested on Astro 7.5.** The theme's peer range stays `astro ^7.0.0`
+and a site on 7.5 changes nothing. `@astrojs/mdx` 8.2 needs Astro 7.5, so a site
+still on 7.4 whose install resolves mdx 8.2 gets a peer warning until it updates
+`astro`. The starter declares `astro ^7.5.0` and `@astrojs/mdx ^8.2.0`.
+
 ## 0.26.0
 
 **Native view transitions; no client router.** Pages use cross-document view
