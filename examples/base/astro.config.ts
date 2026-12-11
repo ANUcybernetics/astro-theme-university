@@ -1,4 +1,5 @@
 import { defineConfig, fontProviders } from "astro/config";
+import * as astromotion from "astromotion";
 import universityTheme from "astro-theme-university";
 
 export default defineConfig({
@@ -26,8 +27,9 @@ export default defineConfig({
       llmsTxt: true,
       preloadFonts: ["--font-public-sans", "--font-lora"],
       // Registers astromotion for src/decks/*.deck.mdx, with the theme's
-      // deck stylesheet as the default theme.
-      decks: true,
+      // deck stylesheet as the default theme, and lists the decks in the
+      // llms outputs.
+      decks: { astromotion },
     }),
   ],
 });

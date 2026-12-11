@@ -45,10 +45,26 @@ Enter in the input follows the first result. The status line ("Searching…", "N
 results…") is a live region. `.at-search-result--selected` is replaced by
 `:focus-visible`.
 
-**Deck options match astromotion.** The `astromotion` peer range is `>=0.37.0`.
-`decks` takes astromotion's `head` and `injectRoutes`, and drops `shikiConfig`:
-the theme registers mdx before astromotion, so decks always take the theme's
-Shiki themes from `markdown.shikiConfig`, and the option had no effect. Remove
+**Sites pass astromotion in.** The theme no longer imports astromotion, and
+astromotion is no longer a peer dependency of the theme, so a consumer's
+lockfile has no git-hosted package under the theme for pnpm's
+`blockExoticSubdeps` check to reject. A site with decks imports the module it
+already depends on and passes it as `decks.astromotion`. Breaking:
+
+- `decks: true` becomes `decks: { astromotion }`, with
+  `import * as astromotion from "astromotion";` in `astro.config.ts`; the
+  boolean form throws
+- an object form gains the module beside its options:
+  `decks: { astromotion, routePrefix: "/lectures" }`
+- a site that registers `astromotion()` itself passes `decks: { astromotion }`
+  too if its decks should appear in the llms outputs; the theme leaves the
+  site's registration and remark plugins in charge and logs that at info level
+  instead of warning. Without `decks` the llms outputs leave the decks out
+
+**Deck options match astromotion.** `decks` needs astromotion 0.37 or later. It
+takes astromotion's `head` and `injectRoutes`, and drops `shikiConfig`: the
+theme registers mdx before astromotion, so decks always take the theme's Shiki
+themes from `markdown.shikiConfig`, and the option had no effect. Remove
 `shikiConfig` from any `decks` object.
 
 **Fewer subpath exports.** `astro-theme-university/labels`,

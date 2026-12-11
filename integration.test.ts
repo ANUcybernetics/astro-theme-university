@@ -1,3 +1,4 @@
+import * as astromotion from "astromotion";
 import { describe, expect, test } from "vitest";
 import universityTheme from "./index.js";
 import { hookParams } from "./test-utils.js";
@@ -42,16 +43,13 @@ function run(options: Parameters<typeof universityTheme>[0], preRegistered: stri
   const integration = universityTheme(options);
   const added: string[] = [];
   const warnings: string[] = [];
-  let remarkPluginCount = 0;
+  const infos: string[] = [];
   const setup = integration.hooks["astro:config:setup"];
   if (!setup) throw new Error("astro:config:setup hook missing");
   const done = setup(
     hookParams(
       {
-        updateConfig: (cfg: {
-          integrations?: { name: string }[];
-          markdown?: { processor?: { remarkPlugins?: unknown[] } };
-        }) => {
+        updateConfig: (cfg: { integrations?: { name: string }[] }) => {
           for (const i of cfg.integrations ?? []) added.push(i.name);
         },
         config: {
@@ -64,26 +62,36 @@ function run(options: Parameters<typeof universityTheme>[0], preRegistered: stri
         },
         injectRoute: () => {},
         injectScript: () => {},
-        logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: () => {} },
+        logger: {
+          info: (m: string) => infos.push(m),
+          warn: (m: string) => warnings.push(m),
+          error: () => {},
+        },
       },
       "astro:config:setup",
     ),
   );
-  return { added, warnings, remarkPluginCount, done };
+  return { added, warnings, infos, done };
 }
 describe("decks option", () => {
-  test("decks: true registers astromotion", async () => {
-    const { added, warnings, done } = run({ decks: true });
+  test("decks: { astromotion } registers astromotion", async () => {
+    const { added, warnings, done } = run({ decks: { astromotion } });
     await done;
     expect(added).toContain("astromotion");
     expect(warnings).toEqual([]);
   });
 
-  test("decks is ignored with a warning when astromotion is already registered", async () => {
-    const { added, warnings, done } = run({ decks: true }, ["astromotion"]);
+  test("a site that registers astromotion itself keeps its registration", async () => {
+    const { added, warnings, infos, done } = run({ decks: { astromotion } }, ["astromotion"]);
     await done;
     expect(added).not.toContain("astromotion");
-    expect(warnings.length).toBe(1);
+    expect(warnings).toEqual([]);
+    expect(infos.some((m) => m.includes("registered by the site"))).toBe(true);
+  });
+
+  test("decks: true throws, naming the object form", () => {
+    // @ts-expect-error -- the boolean form is gone; a JS caller can still pass it
+    expect(() => universityTheme({ decks: true })).toThrow(/`decks` takes `\{ astromotion \}`/);
   });
 
   test("astromotion is not registered by default", async () => {

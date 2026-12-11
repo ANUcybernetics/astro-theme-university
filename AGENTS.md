@@ -51,3 +51,7 @@ and changes for EmDash must stay additive for static sites. A block type's
   custom properties
 - deck route injection and generated-markup checks belong to astromotion; the
   theme owns only the shared deck stylesheet
+- never import astromotion or declare it as a dependency or peer: sites pass the
+  module in as `decks: { astromotion }`, typed structurally in `index.ts`. A
+  git-hosted package under the theme in a consumer's lockfile can fail pnpm's
+  `blockExoticSubdeps` check

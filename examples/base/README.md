@@ -27,9 +27,10 @@ pnpm typecheck
   page head (schema.org JSON-LD, a `cite-as` link) and at the foot of every page
   the llms outputs carry. Delete it to opt out.
 - `src/decks/example.deck.mdx` --- a slide deck, built at `/decks/example/` by
-  [astromotion](https://github.com/ANUcybernetics/astromotion) (`decks: true` in
-  `astro.config.ts`). Delete the file and the option together if the site
-  doesn't need decks.
+  [astromotion](https://github.com/ANUcybernetics/astromotion), which the site
+  installs and passes to the theme (`decks: { astromotion }` in
+  `astro.config.ts`). If the site doesn't need decks, delete the file, the
+  option and its import, and remove `astromotion` from `package.json`.
 - `.github/workflows/deploy.yml` --- builds and deploys to GitHub Pages on every
   push to `main`. Set Pages → Source to "GitHub Actions" in the repository
   settings once; the workflow derives the site URL and base path from the

@@ -63,23 +63,17 @@ function listHead(lines: string[], limit = 30): string {
 const emptyIconDir = fileURLToPath(new URL("./icons", import.meta.url));
 const themeDeckCss = fileURLToPath(new URL("./styles/deck.css", import.meta.url));
 
-/** The astromotion options the theme forwards when it registers the deck
- *  integration itself (`decks`). */
-interface AstromotionModule {
+/** The parts of the astromotion module the theme uses. The site imports the
+ *  module (`import * as astromotion from "astromotion"`) and passes it as
+ *  `decks.astromotion`. */
+export interface AstromotionModule {
   astromotion: (options: DeckOptions) => AstroIntegration;
   deckRemarkPlugins: RemarkPlugins;
   deckTextEntries: (options?: { root?: string; includeUnlisted?: boolean }) => Promise<LlmsEntry[]>;
 }
 
-// astromotion is an optional peer, resolved here at module load: Astro
-// evaluates the config through a Vite module runner that it closes before
-// integration hooks run, so a lazy import() inside a hook has nowhere to
-// execute. A missing peer only matters when `decks` is set, and is reported
-// there.
-const astromotionModule = (await import("astromotion").catch(() => undefined)) as
-  | AstromotionModule
-  | undefined;
-
+/** The astromotion options the theme forwards when it registers the deck
+ *  integration itself (`decks`). */
 export interface DeckOptions {
   /** Deck stylesheet. Defaults to the theme's own `styles/deck.css`; a site
    *  that layers deck CSS of its own points this at a file that imports it. */
@@ -156,14 +150,17 @@ export interface ThemeOptions {
    *  are layered (`@layer at.tokens`), so unlayered brand declarations win
    *  the cascade regardless of load order. */
   brandCss?: string | string[];
-  /** Register astromotion for `.deck.mdx` slide decks under `src/decks/`,
-   *  with the theme's deck stylesheet and body font as defaults and the deck
-   *  remark plugins appended to the theme's markdown chain. Pass an object to
-   *  forward astromotion options (`routePrefix`, a custom `theme`, …).
-   *  Ignored, with a warning, when
-   *  the site registers astromotion itself — then it also owns the remark
-   *  plugins (`extraRemarkPlugins: deckRemarkPlugins`). (default: false) */
-  decks?: boolean | DeckOptions;
+  /** Slide decks: `{ astromotion }`, the astromotion module the site imports
+   *  (`import * as astromotion from "astromotion"`), plus any astromotion
+   *  options to forward (`routePrefix`, a custom `theme`, …). The theme
+   *  registers astromotion for `.deck.mdx` files under `src/decks/`, with its
+   *  deck stylesheet and body font as defaults and the deck remark plugins
+   *  appended to its markdown chain, and lists the decks in the llms outputs.
+   *  A site that registers `astromotion()` itself keeps that registration and
+   *  owns the remark plugins (`extraRemarkPlugins: deckRemarkPlugins`); it
+   *  still passes `decks: { astromotion }` for its decks to reach the llms
+   *  outputs. (default: no decks) */
+  decks?: DeckOptions & { astromotion: AstromotionModule };
   /** Extra remark plugins to run BEFORE the theme's default list — e.g. a topic
    *  splicer whose output must then flow through the theme's directive plugins
    *  (custom heading ids, callouts). */
@@ -197,6 +194,15 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
   const shouldAddFonts = options.fonts !== false;
   const preloadFonts = options.preloadFonts ?? ["--font-public-sans"];
   const imageFormat: ImageOutputFormat = options.imageFormat ?? "webp";
+  if (
+    options.decks !== undefined &&
+    typeof options.decks?.astromotion?.astromotion !== "function"
+  ) {
+    throw new Error(
+      'astro-theme-university: `decks` takes `{ astromotion }`, the module from `import * as astromotion from "astromotion"`, plus any deck options. Leave `decks` out for a site without decks.',
+    );
+  }
+  const astromotionModule = options.decks?.astromotion;
 
   let srcDir: string;
   let siteUrl: string;
@@ -207,9 +213,6 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
   let registeredFontVariables: string[] = [];
   let projectRootUrl: URL | undefined;
   let cacheDirPath: string | undefined;
-  // Whether decks are in the build at all — registered by `decks` or by the
-  // site itself. Only then are there deck routes for llms.txt to list.
-  let hasDecks = false;
   let citation: Citation | null = null;
 
   return {
@@ -257,27 +260,21 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           );
         }
         let deckRemarkPlugins: RemarkPlugins = [];
-        hasDecks = existingIntegrationNames.has("astromotion") || Boolean(options.decks);
         if (options.decks) {
+          const { astromotion: deckModule, ...deckOptions } = options.decks;
           if (existingIntegrationNames.has("astromotion")) {
-            logger.warn(
-              "`decks` is set but astromotion is already registered; leaving the site's registration (and its remark plugins) in charge.",
+            logger.info(
+              "astromotion is registered by the site, so its registration and remark plugins stay in charge; the theme uses `decks.astromotion` for deck text in the llms outputs.",
             );
           } else {
-            if (!astromotionModule) {
-              throw new Error(
-                'astro-theme-university: `decks` needs the astromotion package installed (pnpm add "git+https://github.com/ANUcybernetics/astromotion.git#vX.Y.Z").',
-              );
-            }
-            const deckOptions = typeof options.decks === "object" ? options.decks : {};
             extraIntegrations.push(
-              astromotionModule.astromotion({
+              deckModule.astromotion({
                 theme: themeDeckCss,
                 ...(shouldAddFonts ? { fontVariables: ["--font-public-sans"] } : {}),
                 ...deckOptions,
               }),
             );
-            deckRemarkPlugins = astromotionModule.deckRemarkPlugins;
+            deckRemarkPlugins = deckModule.deckRemarkPlugins;
           }
         }
         if (extraIntegrations.length > 0) {
@@ -590,7 +587,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           // Unlisted decks come back flagged: they get a markdown twin, so an
           // agent handed the deck's URL can read it, but stay out of llms.txt
           // and llms-full.txt.
-          if (hasDecks && astromotionModule && projectRootUrl) {
+          if (astromotionModule && projectRootUrl) {
             // A deck restates pages the full text already carries, so it is
             // indexed and gets a markdown twin but stays out of llms-full.txt.
             const decks = await astromotionModule.deckTextEntries({

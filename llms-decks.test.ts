@@ -2,15 +2,17 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import * as astromotion from "astromotion";
 import { afterAll, describe, expect, test } from "vitest";
 import universityTheme from "./index.js";
 import { hookParams } from "./test-utils.js";
 
 // Decks are injected routes fed from src/decks, so the llms.txt collector
 // cannot see them on its own — astromotion supplies them. These drive the
-// theme's hooks against a real deck on disk (and the real astromotion in
-// node_modules), since the wiring is the part that can break: a deck's text
-// reaching llms-full.txt is worth nothing if its URL doesn't match the route.
+// theme's hooks against a real deck on disk (and the real astromotion module,
+// passed as `decks`), since the wiring is the part that can break: a deck's
+// text reaching llms-full.txt is worth nothing if its URL doesn't match the
+// route.
 
 const tempDirs: string[] = [];
 
@@ -28,8 +30,8 @@ interface SiteOptions {
   decks?: Record<string, string>;
   /** Deck URLs to give a built page in dist, so the unrouted check passes. */
   built?: string[];
-  /** Whether the site registers astromotion (as a deck-using site does). */
-  registerAstromotion?: boolean;
+  /** Whether the site passes the astromotion module as `decks`. */
+  withDecks?: boolean;
 }
 
 /** Run the theme's llms.txt generation over a throwaway project. */
@@ -54,6 +56,7 @@ async function generate(options: SiteOptions = {}) {
     search: false,
     checkLinks: false,
     checkA11y: false,
+    ...(options.withDecks ? { decks: { astromotion } } : {}),
   });
   const setup = integration.hooks["astro:config:setup"];
   const done = integration.hooks["astro:build:done"];
@@ -63,7 +66,7 @@ async function generate(options: SiteOptions = {}) {
     hookParams(
       {
         config: {
-          integrations: options.registerAstromotion ? [{ name: "astromotion" }] : [],
+          integrations: [],
           root: pathToFileURL(`${root}/`),
           srcDir: pathToFileURL(`${root}/src/`),
           site: "https://example.com",
@@ -121,7 +124,7 @@ describe("decks in llms.txt", () => {
     const { index } = await generate({
       decks: { "week-1.deck.mdx": WEEK_1 },
       built: ["decks/week-1"],
-      registerAstromotion: true,
+      withDecks: true,
     });
 
     expect(index).toContain(
@@ -133,7 +136,7 @@ describe("decks in llms.txt", () => {
     const { full, twin } = await generate({
       decks: { "week-1.deck.mdx": WEEK_1 },
       built: ["decks/week-1"],
-      registerAstromotion: true,
+      withDecks: true,
     });
 
     const deck = twin("decks/week-1/index.html.md");
@@ -149,7 +152,7 @@ describe("decks in llms.txt", () => {
     const { html } = await generate({
       decks: { "week-1.deck.mdx": WEEK_1 },
       built: ["decks/week-1"],
-      registerAstromotion: true,
+      withDecks: true,
     });
 
     expect(html("decks/week-1/index.html")).toContain(
@@ -166,7 +169,7 @@ describe("decks in llms.txt", () => {
         "hidden.deck.mdx": "---\ntitle: Hidden\nunlisted: true\n---\n\n# Hidden\n",
       },
       built: ["decks/shown", "decks/hidden"],
-      registerAstromotion: true,
+      withDecks: true,
     });
 
     expect(index).toContain("https://example.com/decks/shown/");
@@ -180,7 +183,7 @@ describe("decks in llms.txt", () => {
         "hidden.deck.mdx": "---\ntitle: Hidden\nunlisted: true\n---\n\n# Hidden\n\nhidden prose\n",
       },
       built: ["decks/hidden"],
-      registerAstromotion: true,
+      withDecks: true,
     });
 
     expect(twin("decks/hidden/index.html.md")).toContain("hidden prose");
@@ -194,7 +197,7 @@ describe("decks in llms.txt", () => {
   test("leaves llms.txt alone on a site without decks", async () => {
     const { index } = await generate({
       decks: { "week-1.deck.mdx": WEEK_1 },
-      registerAstromotion: false,
+      withDecks: false,
     });
 
     expect(index).not.toContain("week-1");
@@ -205,7 +208,7 @@ describe("decks in llms.txt", () => {
       generate({
         decks: { "week-1.deck.mdx": WEEK_1 },
         built: [],
-        registerAstromotion: true,
+        withDecks: true,
       }),
     ).rejects.toThrow(/no built page in dist/);
   });

@@ -161,6 +161,7 @@ identity. A minimal `astro.config.ts` for a course site is:
 
 ```ts
 import { defineConfig } from "astro/config";
+import * as astromotion from "astromotion";
 import universityTheme from "astro-theme-university";
 import courseGraph from "astro-course-university";
 import { courseCollections } from "./src/course-collections";
@@ -172,7 +173,7 @@ export default defineConfig({
     universityTheme({
       defaultLayout: "src/layouts/PageLayout.astro",
       brandCss: "example-brand/brand.css",
-      decks: true,
+      decks: { astromotion },
     }),
     // the same spec object src/content.config.ts builds its collections from
     courseGraph({ collections: courseCollections }),

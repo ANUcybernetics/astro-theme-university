@@ -132,15 +132,11 @@
   "peerDependencies": {
     "@iconify-json/iconoir": "^1.2.0",
     "astro": "^7.0.0",
-    "astromotion": ">=0.37.0",
     "emdash": ">=1.0.0",
     "lightningcss": "^1.32.0",
     "pagefind": "^1.0.0"
   },
   "peerDependenciesMeta": {
-    "astromotion": {
-      "optional": true
-    },
     "emdash": {
       "optional": true
     },

@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import * as astromotion from "astromotion";
 import universityTheme from "astro-theme-university";
 
 export default defineConfig({
@@ -8,7 +9,7 @@ export default defineConfig({
   integrations: [
     universityTheme({
       llmsTxt: true,
-      decks: true,
+      decks: { astromotion },
     }),
   ],
 });

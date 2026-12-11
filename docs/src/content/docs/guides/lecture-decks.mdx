@@ -23,26 +23,34 @@ source for it lives at `docs/src/decks/astromotion.deck.mdx`.
 
 ## Setup
 
-Install astromotion beside the theme and turn on `decks`:
+Install astromotion beside the theme, pinned to a release tag, and pass the
+module to the theme as `decks`:
+
+```bash
+pnpm add "git+https://github.com/ANUcybernetics/astromotion.git#vX.Y.Z"
+```
 
 ```ts
 import { defineConfig } from "astro/config";
+import * as astromotion from "astromotion";
 import universityTheme from "astro-theme-university";
 
 export default defineConfig({
-  integrations: [universityTheme({ decks: true })],
+  integrations: [universityTheme({ decks: { astromotion } })],
 });
 ```
 
-The theme registers astromotion with its own deck stylesheet and body font, and
-appends astromotion's remark plugins (slide splitting, `@include`, the `_class`
-and `![bg]` directives) to the markdown chain it owns. Pass an object to forward
-astromotion options: `routePrefix` to mount decks somewhere other than `/decks`,
-`head` for a component rendered in every deck's `<head>`, or `theme` for a site
-that layers deck CSS of its own over the theme's:
+The site's pin decides the astromotion version; the theme has no dependency on
+it. The theme registers astromotion with its own deck stylesheet and body font,
+and appends astromotion's remark plugins (slide splitting, `@include`, the
+`_class` and `![bg]` directives) to the markdown chain it owns. Other keys in
+`decks` are astromotion options, forwarded as given: `routePrefix` to mount
+decks somewhere other than `/decks`, `head` for a component rendered in every
+deck's `<head>`, or `theme` for a site that layers deck CSS of its own over the
+theme's:
 
 ```ts
-universityTheme({ decks: { theme: "./src/decks/theme.css" } });
+universityTheme({ decks: { astromotion, theme: "./src/decks/theme.css" } });
 ```
 
 ```css
@@ -50,9 +58,11 @@ universityTheme({ decks: { theme: "./src/decks/theme.css" } });
 @import url("astro-theme-university/styles/deck.css");
 ```
 
-A site that registers `astromotion()` itself keeps doing so; `decks` then warns
-and steps aside, and the site passes `extraRemarkPlugins: deckRemarkPlugins` to
-the theme as before.
+A site that registers `astromotion()` itself keeps that registration and passes
+`extraRemarkPlugins: deckRemarkPlugins` to the theme. It still passes
+`decks: { astromotion }` for its decks to appear in `/llms.txt` and get markdown
+twins: the theme leaves the registration alone and uses the module only for the
+deck text. Without `decks`, the llms outputs leave the decks out.
 
 The deck stylesheet carries the brand tint scales and the slide classes below,
 plus a full-bleed `logo-slide` class and reveal animations for closing logo
