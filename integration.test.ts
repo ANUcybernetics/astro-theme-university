@@ -1,7 +1,11 @@
+import type { AstroIntegration } from "astro";
 import * as astromotion from "astromotion";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vitest";
 import universityTheme from "./index.js";
-import { hookParams } from "./test-utils.js";
+import { fsTest, hookParams, runBuildHooks } from "./test-utils.js";
 
 describe("universityTheme integration", () => {
   test("astro:config:setup registers astro-icon and mdx", async () => {
@@ -99,4 +103,44 @@ describe("decks option", () => {
     await done;
     expect(added).not.toContain("astromotion");
   });
+});
+
+/** An integration whose build:done writes `file` into dist, as an
+ *  integration that emits extra build output does. */
+function writer(file: string): AstroIntegration {
+  return {
+    name: `writer:${file}`,
+    hooks: {
+      "astro:build:done": ({ dir }) => writeFileSync(new URL(file, dir), "written"),
+    },
+  };
+}
+
+describe("post-build checks", () => {
+  fsTest(
+    "see what integrations after the theme write, however they were added",
+    async ({ tmpDir }) => {
+      writeFileSync(
+        join(tmpDir, "index.html"),
+        '<html><body><a href="/listed.txt">a</a><a href="/appended.txt">b</a></body></html>',
+      );
+      const appender: AstroIntegration = {
+        name: "appender",
+        hooks: {
+          "astro:config:setup": ({ updateConfig }) => {
+            updateConfig({ integrations: [writer("appended.txt")] });
+          },
+        },
+      };
+      const theme = universityTheme({ search: false, checkA11y: false, checkTokens: false });
+
+      const list = await runBuildHooks(
+        [theme, writer("listed.txt"), appender],
+        { root: pathToFileURL(`${tmpDir}/`), srcDir: pathToFileURL(`${tmpDir}/src/`), base: "/" },
+        pathToFileURL(`${tmpDir}/`),
+      );
+
+      expect(list.at(-1)?.name).toBe("astro-theme-university:post-build");
+    },
+  );
 });

@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -97,6 +98,52 @@ function findUnprefixedInternalLinks(distDir: string, base: string): string[] {
   return violations;
 }
 
+/**
+ * Give a copied example two pages that link to files other integrations write
+ * in their own `astro:build:done`: one from an integration the site lists
+ * after the theme, and one deck asset astromotion (registered by the theme
+ * through `decks`) copies into dist. The theme's link check has to run after
+ * both, whatever the integration order.
+ */
+function addLateBuildOutput(dir: string) {
+  const configPath = join(dir, "astro.config.ts");
+  const config = readFileSync(configPath, "utf-8");
+  const lateIntegration = `    {
+      name: "late-writer",
+      hooks: {
+        "astro:build:done": ({ dir }) => {
+          writeFileSync(new URL("late.txt", dir), "written after the theme\\n");
+        },
+      },
+    },
+  ],
+});
+`;
+  expect(config.endsWith("  ],\n});\n")).toBe(true);
+  writeFileSync(
+    configPath,
+    `import { writeFileSync } from "node:fs";\n${config.replace(/ {2}\],\n\}\);\n$/, lateIntegration)}`,
+  );
+
+  const indexPath = join(dir, "src", "pages", "index.mdx");
+  writeFileSync(
+    indexPath,
+    readFileSync(indexPath, "utf-8") + "\n[A file written after the theme](/late.txt)\n",
+  );
+
+  mkdirSync(join(dir, "src", "decks", "assets"), { recursive: true });
+  writeFileSync(
+    join(dir, "src", "decks", "assets", "marker.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>\n',
+  );
+  const deckPath = join(dir, "src", "decks", "example.deck.mdx");
+  writeFileSync(
+    deckPath,
+    readFileSync(deckPath, "utf-8") +
+      '\n---\n\n# Deck asset\n\n<img src="/src/decks/assets/marker.svg" alt="A black square" />\n',
+  );
+}
+
 describe("example builds", () => {
   for (const name of EXAMPLE_NAMES) {
     test(`${name} example builds successfully`, { timeout: 120_000 }, () => {
@@ -107,6 +154,7 @@ describe("example builds", () => {
       cpSync(exampleDir, tempDir, { recursive: true });
 
       rewriteWorkspaceDependencies(join(tempDir, "package.json"));
+      addLateBuildOutput(tempDir);
 
       run("pnpm install --no-frozen-lockfile", tempDir);
       const buildOutput = run("pnpm build", tempDir);
@@ -171,6 +219,10 @@ describe("example builds", () => {
       // --at-deck-impact-bg-image) are references with no definition
       // anywhere: drop them from that vocabulary and this build fails.
       expect(existsSync(join(tempDir, "dist", "decks", "example", "index.html"))).toBe(true);
+
+      // The build passed the link check with links to both late files.
+      expect(existsSync(join(tempDir, "dist", "late.txt"))).toBe(true);
+      expect(existsSync(join(tempDir, "dist", "src", "decks", "assets", "marker.svg"))).toBe(true);
     });
   }
 });

@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import * as astromotion from "astromotion";
 import { afterAll, describe, expect, test } from "vitest";
 import universityTheme from "./index.js";
-import { hookParams } from "./test-utils.js";
+import { runBuildHooks } from "./test-utils.js";
 
 // Decks are injected routes fed from src/decks, so the llms.txt collector
 // cannot see them on its own — astromotion supplies them. These drive the
@@ -58,38 +58,16 @@ async function generate(options: SiteOptions = {}) {
     checkA11y: false,
     ...(options.withDecks ? { decks: { astromotion } } : {}),
   });
-  const setup = integration.hooks["astro:config:setup"];
-  const done = integration.hooks["astro:build:done"];
-  if (!setup || !done) throw new Error("theme hooks missing");
-
-  await setup(
-    hookParams(
-      {
-        config: {
-          integrations: [],
-          root: pathToFileURL(`${root}/`),
-          srcDir: pathToFileURL(`${root}/src/`),
-          site: "https://example.com",
-          base: "/",
-          fonts: [],
-        },
-        updateConfig: () => {},
-        injectRoute: () => {},
-        injectScript: () => {},
-        logger: { info: () => {}, warn: () => {}, error: () => {} },
-      },
-      "astro:config:setup",
-    ),
-  );
-
-  await done(
-    hookParams(
-      {
-        dir: pathToFileURL(`${join(root, "dist")}/`),
-        logger: { info: () => {}, warn: () => {}, error: () => {} },
-      },
-      "astro:build:done",
-    ),
+  await runBuildHooks(
+    [integration],
+    {
+      root: pathToFileURL(`${root}/`),
+      srcDir: pathToFileURL(`${root}/src/`),
+      site: "https://example.com",
+      base: "/",
+      fonts: [],
+    },
+    pathToFileURL(`${join(root, "dist")}/`),
   );
 
   const read = (path: string) => readFileSync(join(root, "dist", path), "utf-8");

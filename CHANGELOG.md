@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.26.1
+
+**Post-build work runs last.** The link, accessibility and token checks, the
+llms outputs and the search index run after every other integration's
+`astro:build:done` hook, wherever the site lists the theme, so they see the
+files other integrations write there: astromotion's deck assets under
+`decks: { astromotion }`, or an endpoint another integration generates. A site
+that moved an integration before the theme to get past the link check can list
+it anywhere, and one that registered `astromotion()` itself for that reason can
+drop the registration and keep `decks: { astromotion, … }`. The build log names
+this step `astro-theme-university:post-build`.
+
 ## 0.26.0
 
 **Native view transitions; no client router.** Pages use cross-document view

@@ -182,6 +182,34 @@ const LINK_PROBLEMS: Record<LinkProblem, (options: LinkCheckOptions) => string> 
 const SITE_LLMS_LINK =
   /<link rel="alternate" type="text\/markdown" href="[^"]*llms\.txt" title="llms\.txt"\s*\/?>/;
 
+type BuildDone = NonNullable<AstroIntegration["hooks"]["astro:build:done"]>;
+
+/** An integration that runs `run` from the last `astro:build:done` hook.
+ *  Astro runs that hook in integration order, so running last lets the
+ *  post-build work see every file other integrations write there. The theme
+ *  appends this in its own `astro:config:setup`, which puts it after every
+ *  integration the site lists. One that another integration appends later
+ *  still lands after it, so a copy that is not last at its own setup appends
+ *  a fresh copy and leaves `run` to that one. Astro re-parses the config
+ *  between setups, which copies integration objects but keeps their hook
+ *  functions, so the check compares hook functions. */
+function lastBuildDone(run: BuildDone): AstroIntegration {
+  let isLast = false;
+  const buildDone: BuildDone = async (params) => {
+    if (isLast) await run(params);
+  };
+  return {
+    name: "astro-theme-university:post-build",
+    hooks: {
+      "astro:config:setup": ({ config, updateConfig }) => {
+        isLast = config.integrations.at(-1)?.hooks["astro:build:done"] === buildDone;
+        if (!isLast) updateConfig({ integrations: [lastBuildDone(run)] });
+      },
+      "astro:build:done": buildDone,
+    },
+  };
+}
+
 export default function universityTheme(options: ThemeOptions = {}): AstroIntegration {
   const shouldSearch = options.search !== false;
   const shouldCheckLinks = options.checkLinks !== false;
@@ -277,9 +305,10 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
             deckRemarkPlugins = deckModule.deckRemarkPlugins;
           }
         }
-        if (extraIntegrations.length > 0) {
-          updateConfig({ integrations: extraIntegrations });
-        }
+        // Last, after any astromotion registered above: its own build:done
+        // copies the deck assets the link check looks for.
+        extraIntegrations.push(lastBuildDone(postBuild));
+        updateConfig({ integrations: extraIntegrations });
 
         // Prefetch every link on hover unless the site configures prefetch
         // itself, so a cross-document view transition rarely waits on the
@@ -518,156 +547,155 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           }
         }
       },
-      "astro:build:done": async ({ dir, logger }) => {
-        if (
-          !shouldSearch &&
-          !shouldCheckA11y &&
-          !shouldCheckTokens &&
-          !shouldCheckLinks &&
-          !shouldGenerateLlmsTxt
-        )
-          return;
-        const distPath = fileURLToPath(dir);
-        if (shouldSearch && projectRootUrl) {
-          // Search is on by default, so check for the consumer's own pagefind
-          // bin before the checks (it is the exact thing npx runs): `npx`
-          // alone would download an unpinned version from the registry
-          // mid-build. pagefind's `exports` map blocks resolving its
-          // package.json, so the bin is the install signal. The CLI, unlike
-          // pagefind's Node API, reads the site's pagefind.yml.
-          const pagefindBins = ["pagefind", "pagefind.cmd"].map((bin) =>
-            fileURLToPath(new URL(`node_modules/.bin/${bin}`, projectRootUrl)),
-          );
-          if (!pagefindBins.some((bin) => existsSync(bin))) {
-            throw new Error(
-              "search is enabled but pagefind is not installed. " +
-                "Add pagefind as a devDependency, or pass `search: false` to universityTheme().",
-            );
-          }
-        }
-
-        if (shouldCheckA11y) {
-          const { checked, reused, violations } = await checkA11y(distPath, cacheDirPath);
-          if (violations.length === 0) {
-            const reuse = reused > 0 ? ` (${reused} unchanged, reused from cache)` : "";
-            logger.info(`Checked ${checked} pages${reuse} — no accessibility violations.`);
-          } else {
-            const lines = violations.map(
-              (v) => `  ${v.page}: ${v.id} (${v.impact}) — ${v.description}\n    ${v.helpUrl}`,
-            );
-            throw new Error(
-              `Found ${violations.length} accessibility violation(s):\n${listHead(lines)}`,
-            );
-          }
-        }
-
-        if (shouldCheckTokens) {
-          const { checked, violations } = await checkTokens(distPath);
-          if (violations.length === 0) {
-            logger.info(`Checked ${checked} style files — every theme token resolves.`);
-          } else {
-            const lines = violations.map(
-              (v) => `  ${v.file}: var(${v.token}) is not defined by the theme or brand layer`,
-            );
-            throw new Error(
-              `Found ${violations.length} undefined theme token reference(s). ` +
-                `A var(--at-*) fallback silently replaces the token with a literal that no longer ` +
-                `follows the colour scheme, so this is checked rather than allowed to degrade. ` +
-                `Use a token the theme defines, or your own prefix for your own variables:\n${listHead(lines)}`,
-            );
-          }
-        }
-
-        if (shouldGenerateLlmsTxt) {
-          const entries = await readSiteEntries(srcDir);
-
-          // Decks are injected routes fed from src/decks, so the content
-          // collector cannot see them. astromotion pairs each deck's readable
-          // text with the URL it builds at and drops `published: false` decks.
-          // Unlisted decks come back flagged: they get a markdown twin, so an
-          // agent handed the deck's URL can read it, but stay out of llms.txt
-          // and llms-full.txt.
-          if (astromotionModule && projectRootUrl) {
-            // A deck restates pages the full text already carries, so it is
-            // indexed and gets a markdown twin but stays out of llms-full.txt.
-            const decks = await astromotionModule.deckTextEntries({
-              root: fileURLToPath(projectRootUrl),
-              includeUnlisted: true,
-            });
-            entries.push(...decks.map((deck) => ({ ...deck, excludeFromFullText: true })));
-          }
-
-          // Entry URLs come from source file paths, not the router — catch
-          // the drift where a markdown file exists but no route renders it.
-          const unrouted = findUnroutedEntries(distPath, entries);
-          if (unrouted.length > 0) {
-            const lines = unrouted.map((url) => `  ${url}`);
-            throw new Error(
-              `Found ${unrouted.length} llms.txt entr${unrouted.length === 1 ? "y" : "ies"} with no built page in dist (every markdown file under src/content or src/pages, and every deck under src/decks, must be rendered at the URL its path implies):\n${listHead(lines)}`,
-            );
-          }
-
-          // Each page's markdown twin sits beside its HTML, and the page's
-          // head points at it — so an agent handed one URL gets that page as
-          // markdown, not the whole-site index.
-          const pageBase = basePath.replace(/\/?$/, "/");
-          for (const entry of entries) {
-            const page = builtPagePath(distPath, entry);
-            if (!page) continue;
-            const twin = markdownPath(page);
-            writeFileSync(join(distPath, twin), renderEntryMarkdown(entry, siteUrl, citation));
-            const htmlPath = join(distPath, page);
-            const html = readFileSync(htmlPath, "utf-8");
-            const link = `<link rel="alternate" type="text/markdown" href="${pageBase}${twin.split(sep).join("/")}" title="Markdown">`;
-            // The page's own twin supersedes the site-wide llms.txt link the
-            // layout emits; a page with no twin keeps that one.
-            const withLink = SITE_LLMS_LINK.test(html)
-              ? html.replace(SITE_LLMS_LINK, link)
-              : html.replace("</head>", `${link}</head>`);
-            writeFileSync(htmlPath, withLink);
-          }
-
-          const preamblePath = join(srcDir, "llms.md");
-          const preamble = existsSync(preamblePath)
-            ? readFileSync(preamblePath, "utf-8")
-            : undefined;
-          const llmsTxtOptions = {
-            siteName: options.name || "Site",
-            siteUrl,
-            preamble,
-            extra: await llmsExtra?.(),
-            citation,
-          };
-          const fullText = generateLlmsFullTxt(llmsTxtOptions, entries);
-          writeFileSync(join(distPath, "llms-full.txt"), fullText);
-          writeFileSync(
-            join(distPath, "llms.txt"),
-            generateLlmsTxt({ ...llmsTxtOptions, fullTextLength: fullText.length }, entries),
-          );
-          logger.info(`Generated llms.txt and llms-full.txt (${entries.length} entries).`);
-        }
-
-        // After llms.txt, so links to the files it writes resolve.
-        if (shouldCheckLinks) {
-          const { checked, violations } = await checkLinks(distPath, linkOptions);
-          if (violations.length === 0) {
-            logger.info(`Checked ${checked} pages — every internal link resolves.`);
-          } else {
-            const lines = violations.map(
-              (v) => `  ${v.page}: ${v.link} ${LINK_PROBLEMS[v.problem](linkOptions)}`,
-            );
-            throw new Error(
-              `Found ${violations.length} broken internal link(s):\n${listHead(lines)}`,
-            );
-          }
-        }
-
-        // Last, so a failing check doesn't pay for an index.
-        if (shouldSearch) {
-          await execFileAsync("npx", ["pagefind", "--site", distPath]);
-          logger.info("Search index built.");
-        }
-      },
     },
   };
+
+  /** The post-build work, run from the last `astro:build:done` hook (see
+   *  `lastBuildDone`). */
+  async function postBuild({ dir, logger }: Parameters<BuildDone>[0]): Promise<void> {
+    if (
+      !shouldSearch &&
+      !shouldCheckA11y &&
+      !shouldCheckTokens &&
+      !shouldCheckLinks &&
+      !shouldGenerateLlmsTxt
+    )
+      return;
+    const distPath = fileURLToPath(dir);
+    if (shouldSearch && projectRootUrl) {
+      // Search is on by default, so check for the consumer's own pagefind
+      // bin before the checks (it is the exact thing npx runs): `npx`
+      // alone would download an unpinned version from the registry
+      // mid-build. pagefind's `exports` map blocks resolving its
+      // package.json, so the bin is the install signal. The CLI, unlike
+      // pagefind's Node API, reads the site's pagefind.yml.
+      const pagefindBins = ["pagefind", "pagefind.cmd"].map((bin) =>
+        fileURLToPath(new URL(`node_modules/.bin/${bin}`, projectRootUrl)),
+      );
+      if (!pagefindBins.some((bin) => existsSync(bin))) {
+        throw new Error(
+          "search is enabled but pagefind is not installed. " +
+            "Add pagefind as a devDependency, or pass `search: false` to universityTheme().",
+        );
+      }
+    }
+
+    if (shouldCheckA11y) {
+      const { checked, reused, violations } = await checkA11y(distPath, cacheDirPath);
+      if (violations.length === 0) {
+        const reuse = reused > 0 ? ` (${reused} unchanged, reused from cache)` : "";
+        logger.info(`Checked ${checked} pages${reuse} — no accessibility violations.`);
+      } else {
+        const lines = violations.map(
+          (v) => `  ${v.page}: ${v.id} (${v.impact}) — ${v.description}\n    ${v.helpUrl}`,
+        );
+        throw new Error(
+          `Found ${violations.length} accessibility violation(s):\n${listHead(lines)}`,
+        );
+      }
+    }
+
+    if (shouldCheckTokens) {
+      const { checked, violations } = await checkTokens(distPath);
+      if (violations.length === 0) {
+        logger.info(`Checked ${checked} style files — every theme token resolves.`);
+      } else {
+        const lines = violations.map(
+          (v) => `  ${v.file}: var(${v.token}) is not defined by the theme or brand layer`,
+        );
+        throw new Error(
+          `Found ${violations.length} undefined theme token reference(s). ` +
+            `A var(--at-*) fallback silently replaces the token with a literal that no longer ` +
+            `follows the colour scheme, so this is checked rather than allowed to degrade. ` +
+            `Use a token the theme defines, or your own prefix for your own variables:\n${listHead(lines)}`,
+        );
+      }
+    }
+
+    if (shouldGenerateLlmsTxt) {
+      const entries = await readSiteEntries(srcDir);
+
+      // Decks are injected routes fed from src/decks, so the content
+      // collector cannot see them. astromotion pairs each deck's readable
+      // text with the URL it builds at and drops `published: false` decks.
+      // Unlisted decks come back flagged: they get a markdown twin, so an
+      // agent handed the deck's URL can read it, but stay out of llms.txt
+      // and llms-full.txt.
+      if (astromotionModule && projectRootUrl) {
+        // A deck restates pages the full text already carries, so it is
+        // indexed and gets a markdown twin but stays out of llms-full.txt.
+        const decks = await astromotionModule.deckTextEntries({
+          root: fileURLToPath(projectRootUrl),
+          includeUnlisted: true,
+        });
+        entries.push(...decks.map((deck) => ({ ...deck, excludeFromFullText: true })));
+      }
+
+      // Entry URLs come from source file paths, not the router — catch
+      // the drift where a markdown file exists but no route renders it.
+      const unrouted = findUnroutedEntries(distPath, entries);
+      if (unrouted.length > 0) {
+        const lines = unrouted.map((url) => `  ${url}`);
+        throw new Error(
+          `Found ${unrouted.length} llms.txt entr${unrouted.length === 1 ? "y" : "ies"} with no built page in dist (every markdown file under src/content or src/pages, and every deck under src/decks, must be rendered at the URL its path implies):\n${listHead(lines)}`,
+        );
+      }
+
+      // Each page's markdown twin sits beside its HTML, and the page's
+      // head points at it — so an agent handed one URL gets that page as
+      // markdown, not the whole-site index.
+      const pageBase = basePath.replace(/\/?$/, "/");
+      for (const entry of entries) {
+        const page = builtPagePath(distPath, entry);
+        if (!page) continue;
+        const twin = markdownPath(page);
+        writeFileSync(join(distPath, twin), renderEntryMarkdown(entry, siteUrl, citation));
+        const htmlPath = join(distPath, page);
+        const html = readFileSync(htmlPath, "utf-8");
+        const link = `<link rel="alternate" type="text/markdown" href="${pageBase}${twin.split(sep).join("/")}" title="Markdown">`;
+        // The page's own twin supersedes the site-wide llms.txt link the
+        // layout emits; a page with no twin keeps that one.
+        const withLink = SITE_LLMS_LINK.test(html)
+          ? html.replace(SITE_LLMS_LINK, link)
+          : html.replace("</head>", `${link}</head>`);
+        writeFileSync(htmlPath, withLink);
+      }
+
+      const preamblePath = join(srcDir, "llms.md");
+      const preamble = existsSync(preamblePath) ? readFileSync(preamblePath, "utf-8") : undefined;
+      const llmsTxtOptions = {
+        siteName: options.name || "Site",
+        siteUrl,
+        preamble,
+        extra: await llmsExtra?.(),
+        citation,
+      };
+      const fullText = generateLlmsFullTxt(llmsTxtOptions, entries);
+      writeFileSync(join(distPath, "llms-full.txt"), fullText);
+      writeFileSync(
+        join(distPath, "llms.txt"),
+        generateLlmsTxt({ ...llmsTxtOptions, fullTextLength: fullText.length }, entries),
+      );
+      logger.info(`Generated llms.txt and llms-full.txt (${entries.length} entries).`);
+    }
+
+    // After llms.txt, so links to the files it writes resolve.
+    if (shouldCheckLinks) {
+      const { checked, violations } = await checkLinks(distPath, linkOptions);
+      if (violations.length === 0) {
+        logger.info(`Checked ${checked} pages — every internal link resolves.`);
+      } else {
+        const lines = violations.map(
+          (v) => `  ${v.page}: ${v.link} ${LINK_PROBLEMS[v.problem](linkOptions)}`,
+        );
+        throw new Error(`Found ${violations.length} broken internal link(s):\n${listHead(lines)}`);
+      }
+    }
+
+    // Last, so a failing check doesn't pay for an index.
+    if (shouldSearch) {
+      await execFileAsync("npx", ["pagefind", "--site", distPath]);
+      logger.info("Search index built.");
+    }
+  }
 }

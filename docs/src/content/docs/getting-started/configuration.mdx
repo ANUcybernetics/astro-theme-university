@@ -41,6 +41,11 @@ external links alone. When the site is deployed under a `base` sub-path, it also
 verifies that every root-absolute link carries the base prefix (see
 [base-path-aware links](/docs/guides/markdown-extensions#base-links)).
 
+The checks, the llms outputs and the search index run after every other
+integration's `astro:build:done` hook, so they see the files those integrations
+write there (astromotion's deck assets, a generated JSON endpoint) wherever the
+site lists them in `integrations`.
+
 `checkTokens` fails the build on a `var(--at-*)` reference to a custom property
 nothing defines. `--at-` is the theme's namespace, so a name it doesn't define
 is a typo or an invention, and a fallback makes it worse: the literal quietly

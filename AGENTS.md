@@ -49,6 +49,9 @@ and changes for EmDash must stay additive for static sites. A block type's
   `git+https://github.com/ANUcybernetics/astro-theme-university.git#vX.Y.Z`
 - CSS in `@layer at.tokens / at.base / at.components`; `--at-` prefix for all
   custom properties
+- post-build work goes in `postBuild` in `index.ts`, which `lastBuildDone` runs
+  as the last `astro:build:done` hook; the theme integration itself has no
+  `astro:build:done`, which would run before integrations listed after it
 - deck route injection and generated-markup checks belong to astromotion; the
   theme owns only the shared deck stylesheet
 - never import astromotion or declare it as a dependency or peer: sites pass the
