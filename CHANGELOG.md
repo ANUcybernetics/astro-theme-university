@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.26.1
+## 0.26.1 — 2026-12-11
 
 **Post-build work runs last.** The link, accessibility and token checks, the
 llms outputs and the search index run after every other integration's
