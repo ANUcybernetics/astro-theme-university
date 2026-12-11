@@ -134,10 +134,10 @@ and news, `"profile"` for people.
 `lang` sets `<html lang>`, which also decides the language Pagefind indexes a
 page under, so each language gets its own search results. `labels` translates
 the theme's own chrome: the skip link, the nav's menu and search buttons, the
-search dialog and the footer. Pass any of the `ThemeLabels` keys (exported from
-`astro-theme-university/labels` with their English defaults); the rest stay
-English. `noResults` takes a `{query}` placeholder and `licence` a `{licence}`
-one. `homeHref` points the logo at the current language's home page.
+search dialog and the footer. Pass any of the `ThemeLabels` keys (the type is
+exported from `astro-theme-university/types`); the rest stay English.
+`noResults` takes a `{query}` placeholder and `licence` a `{licence}` one.
+`homeHref` points the logo at the current language's home page.
 
 ```astro
 <BaseLayout

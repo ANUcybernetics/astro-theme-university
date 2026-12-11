@@ -51,6 +51,11 @@ the theme registers mdx before astromotion, so decks always take the theme's
 Shiki themes from `markdown.shikiConfig`, and the option had no effect. Remove
 `shikiConfig` from any `decks` object.
 
+**Fewer subpath exports.** `astro-theme-university/labels`,
+`astro-theme-university/images` and `astro-theme-university/llms-txt` are
+removed from `exports`; no known consumer imports them. The `ThemeLabels` type
+stays exported from `astro-theme-university/types`.
+
 ## 0.25.0
 
 **Label–value lists lay themselves out.** A `<dl>` with no class is a two-column
