@@ -54,11 +54,10 @@
     "e18e/prefer-timer-args": "error",
     "e18e/prefer-url-canparse": "error",
     // --- repo-specific deltas below ---
-    // The post-build checkers (link-checker.ts, deck-checker.ts, llms-txt.ts)
-    // walk large dist/content trees recursively, reading one file per
+    // The post-build checkers and llms-txt.ts read dist files one per
     // iteration; switching to Promise.all would change error-handling and
-    // fd-usage behaviour (recursive walks, try/catch per file) rather than
-    // being a same-behaviour autofix, so it's off repo-wide.
+    // fd-usage behaviour rather than being a same-behaviour autofix, so it's
+    // off repo-wide.
     "eslint/no-await-in-loop": "off"
   },
   "overrides": [

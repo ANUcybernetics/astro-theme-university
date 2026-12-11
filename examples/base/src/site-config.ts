@@ -8,7 +8,7 @@ export const siteConfig = defineSiteConfig({
   // text wordmark in the nav for an image; see the theme's Nav docs.
   favicon,
 
-  // Nav bar links. Omit or leave empty to hide the nav entirely.
+  // Nav bar links. Omit or leave empty for a nav with only the brand and search.
   links: [
     { text: "Home", href: "/" },
     { text: "About", href: "/about/" },

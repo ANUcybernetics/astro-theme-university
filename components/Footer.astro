@@ -82,8 +82,8 @@ const licenceInfo = licence ? licenceMap[licence] : undefined;
 // inside it would render — links, theme toggle, or a consumer slot.
 // Render the slot here rather than checking `Astro.slots.has`, because the
 // slot is forwarded through BaseLayout and `has` returns true even when no
-// content was passed at the top level. Astro 6.2 returns `undefined` for
-// absent slots, so coalesce before trimming.
+// content was passed at the top level. `Astro.slots.render` returns
+// `undefined` for an absent slot, so coalesce before trimming.
 const legalSlotHtml = ((await Astro.slots.render("footer-legal")) ?? "").trim();
 const hasLegalRow = legalLinks.length > 0 || colorScheme === "auto" || legalSlotHtml.length > 0;
 
