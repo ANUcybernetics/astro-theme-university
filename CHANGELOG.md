@@ -74,10 +74,12 @@ stays exported from `astro-theme-university/types`.
 
 **Table wrappers are named scroll regions.** The `.at-table-wrap` container
 `rehypeTableWrap` puts around each table carries `tabindex="0"`, `role="region"`
-and an `aria-label`: the table's caption, or "Table". Safari does not focus
-scroll containers on its own, so a wide table is keyboard- scrollable there too.
-The plugin takes a `label` option for the fallback name. A hand-written
-`.at-table-wrap` is left as it is: add the three attributes to it.
+and an `aria-label`: the table's caption, or "Table 1", "Table 2" and so on for
+the tables on a page that have none. Safari does not focus scroll containers on
+its own, so a wide table is keyboard-scrollable there too. The plugin takes a
+`label` option for the word "Table". A hand-written `.at-table-wrap` is left as
+it is: add the three attributes to it, with a name no other region on the page
+has.
 
 ## 0.25.0
 

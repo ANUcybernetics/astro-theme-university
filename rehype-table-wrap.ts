@@ -9,7 +9,9 @@ import { CONTINUE, visit } from "unist-util-visit";
 // layer instead — the CSS puts `overflow-x: auto` on the wrapper. The wrapper
 // is a focusable, named region: Safari does not make scroll containers
 // keyboard-focusable on its own, and a tab stop needs a role and a name for a
-// screen reader to announce. The name is the table's caption, or `label`.
+// screen reader to announce. The name is the table's caption, or `label` and
+// the table's number among the uncaptioned ones ("Table 2"): regions that
+// share a name are duplicate landmarks.
 const isWrapper = (node: Root["children"][number] | Element): boolean =>
   node.type === "element" &&
   node.tagName === "div" &&
@@ -32,6 +34,7 @@ const captionOf = (table: Element): string =>
 
 const rehypeTableWrap: Plugin<[{ label?: string }?], Root> = ({ label = "Table" } = {}) => {
   return (tree) => {
+    let uncaptioned = 0;
     visit(tree, "element", (node, index, parent) => {
       if (node.tagName !== "table" || parent === undefined || index === undefined) return CONTINUE;
       if (parent.type === "element" && isWrapper(parent)) return CONTINUE;
@@ -42,7 +45,7 @@ const rehypeTableWrap: Plugin<[{ label?: string }?], Root> = ({ label = "Table" 
           className: ["at-table-wrap"],
           tabIndex: 0,
           role: "region",
-          ariaLabel: captionOf(node) || label,
+          ariaLabel: captionOf(node) || `${label} ${++uncaptioned}`,
         },
         children: [node],
       };

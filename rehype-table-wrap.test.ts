@@ -32,7 +32,7 @@ describe("rehype-table-wrap", () => {
   test("wraps a markdown table in a scroll container", () => {
     const html = processMarkdown(TABLE);
     expect(html).toContain(
-      '<div class="at-table-wrap" tabindex="0" role="region" aria-label="Table"><table>',
+      '<div class="at-table-wrap" tabindex="0" role="region" aria-label="Table 1"><table>',
     );
     expect(html).toContain("</table></div>");
   });
@@ -55,12 +55,20 @@ describe("rehype-table-wrap", () => {
 
   test("takes the fallback name as an option", () => {
     const html = processMarkdown(TABLE, { label: "Tabelle" });
-    expect(html).toContain('aria-label="Tabelle"');
+    expect(html).toContain('aria-label="Tabelle 1"');
   });
 
   test("wraps every table in a document", () => {
     const html = processMarkdown(`${TABLE}\n\nsome prose\n\n${TABLE}`);
     expect(html.match(/at-table-wrap/g)).toHaveLength(2);
+  });
+
+  test("numbers uncaptioned tables so no two regions share a name", () => {
+    const html = processMarkdown(`${TABLE}\n\nsome prose\n\n${TABLE}`);
+    expect(html.match(/aria-label="[^"]*"/g)).toEqual([
+      'aria-label="Table 1"',
+      'aria-label="Table 2"',
+    ]);
   });
 
   test("does not double-wrap on repeated runs", () => {

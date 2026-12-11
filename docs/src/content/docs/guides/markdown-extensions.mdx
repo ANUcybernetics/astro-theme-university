@@ -182,8 +182,9 @@ boxes, the theme wraps every table in a `.at-table-wrap` scroll container at
 render time, so a table wider than its column scrolls sideways in place rather
 than pushing the page out. The container is a keyboard-focusable region
 (`tabindex="0"`, `role="region"`), so the arrow keys scroll it in every browser,
-and it is named after the table's `<caption>`, or "Table" when there is none. A
-site that registers `rehypeTableWrap` itself can pass another fallback name:
+and it is named after the table's `<caption>`. Tables without one are numbered
+down the page ("Table 1", "Table 2"), so no two regions share a name. A site
+that registers `rehypeTableWrap` itself can pass another word for "Table":
 `[rehypeTableWrap, { label: "Tabelle" }]`.
 
 ## MDX expressions {#expressions}
