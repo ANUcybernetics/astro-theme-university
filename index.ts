@@ -92,6 +92,10 @@ export interface DeckOptions {
   favicon?: string;
   /** Default social-card image for deck pages. */
   ogImage?: string;
+  /** Alt text for `ogImage`, emitted as `og:image:alt` and
+   *  `twitter:image:alt`. A deck whose frontmatter sets its own `image` takes
+   *  only its own `imageAlt`. */
+  ogImageAlt?: string;
   /** Path to an `.astro` component, resolved against the project root,
    *  rendered at the end of every deck's `<head>` (e.g. an analytics
    *  snippet). */

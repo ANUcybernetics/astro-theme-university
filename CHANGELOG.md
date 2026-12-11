@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.2
+
+**`decks: { ogImageAlt }` gives the decks' social card its alt text.** The
+`decks` options accept astromotion v0.41.2's `ogImageAlt`, the alt text for
+`ogImage`, so a deck page's card carries `og:image:alt` and `twitter:image:alt`
+like every other page's. A deck whose frontmatter sets its own `image` takes
+only its own `imageAlt`.
+
 ## 0.26.1
 
 **Post-build work runs last.** The link, accessibility and token checks, the
