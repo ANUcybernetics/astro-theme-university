@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node --experimental-strip-types ../scripts/extract-props.ts",
+    "predev": "node ../scripts/extract-props.ts",
     "dev": "astro dev",
-    "prebuild": "node --experimental-strip-types ../scripts/extract-props.ts",
+    "prebuild": "node ../scripts/extract-props.ts",
     "build": "astro build",
     "preview": "astro preview",
-    "pretypecheck": "node --experimental-strip-types ../scripts/extract-props.ts",
+    "pretypecheck": "node ../scripts/extract-props.ts",
     "typecheck": "astro check"
   },
   "dependencies": {

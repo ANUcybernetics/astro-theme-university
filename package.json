@@ -79,7 +79,7 @@
     "dev": "pnpm --filter docs dev",
     "build": "pnpm --filter docs build",
     "preview": "pnpm --filter docs preview",
-    "extract-props": "node --experimental-strip-types scripts/extract-props.ts",
+    "extract-props": "node scripts/extract-props.ts",
     "icons": "node scripts/list-icons.mjs",
     "lint": "oxlint && pnpm lint:css",
     "lint:css": "stylelint '**/*.css' --allow-empty-input",
