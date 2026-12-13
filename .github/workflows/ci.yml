@@ -17,8 +17,7 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           path: ~/.local/share/pnpm/store
-          key: pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-
+          key: ${{ runner.os }}-pnpm-v2-${{ hashFiles('pnpm-lock.yaml', 'mise.lock') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint

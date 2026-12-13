@@ -11,8 +11,7 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
   group: pages
@@ -29,12 +28,13 @@ jobs:
       - uses: actions/cache@v6.1.0
         with:
           path: ~/.local/share/pnpm/store
-          key: pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-
+          key: ${{ runner.os }}-pnpm-v2-${{ hashFiles('pnpm-lock.yaml', 'mise.lock') }}
       - uses: actions/cache@v6.1.0
         with:
           path: docs/node_modules/.astro
-          key: astro-cache-${{ hashFiles('pnpm-lock.yaml') }}
+          key:
+            astro-cache-${{ hashFiles('pnpm-lock.yaml', 'docs/astro.config.ts',
+            'docs/src/assets/**', 'docs/src/decks/**') }}
           restore-keys: astro-cache-
       - run: pnpm install --frozen-lockfile
       # The site deploys under the repo name, so every internal link has to
@@ -50,6 +50,9 @@ jobs:
           path: docs/dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
