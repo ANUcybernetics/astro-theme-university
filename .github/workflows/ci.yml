@@ -20,7 +20,8 @@ jobs:
           key: ${{ runner.os }}-pnpm-v2-${{ hashFiles('pnpm-lock.yaml', 'mise.lock') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      - run: pnpm lint
+      # before lint: oxlint's type-aware rules read the types astro check generates
       - run: pnpm typecheck
+      - run: pnpm lint
       # includes the fresh examples/base consumer build (tests/examples.test.ts)
       - run: pnpm test
