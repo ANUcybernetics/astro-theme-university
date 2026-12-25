@@ -5,11 +5,16 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # node and pnpm both come from mise.toml — re-declaring them with
       # setup-node + pnpm/action-setup meant two places to bump and a pnpm
       # version ("11") that only agreed with mise's "latest" by luck.

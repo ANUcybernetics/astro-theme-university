@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # node and pnpm both come from mise.toml (see ci.yml).
       - uses: jdx/mise-action@v5.3.0
       - uses: actions/cache@v6.1.0
