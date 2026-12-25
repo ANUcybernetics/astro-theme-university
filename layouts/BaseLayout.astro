@@ -233,16 +233,18 @@ const citeAs = citation ? citationLink(citation) : undefined;
     {citeAs && <link rel="cite-as" href={citeAs} />}
     {/* Applies the stored (or system) theme before first paint on every page
         load. The footer toggle's script labels the button to match. */}
-    {colorScheme === "auto" && <script is:inline>
-      (function () {
-        var t =
-          localStorage.getItem("at-theme") ||
-          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        document.documentElement.dataset.theme = t;
-        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
-        if (schemeMeta) schemeMeta.content = t;
-      })();
-    </script>}
+    {colorScheme === "auto" && (
+      <script is:inline>
+        (function () {
+          var t =
+            localStorage.getItem("at-theme") ||
+            (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = t;
+          var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+          if (schemeMeta) schemeMeta.content = t;
+        })();
+      </script>
+    )}
     <slot name="head" />
   </head>
   <body data-pagefind-ignore={unlisted || !searchable ? "all" : undefined}>

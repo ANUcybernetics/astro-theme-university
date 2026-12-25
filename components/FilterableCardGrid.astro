@@ -113,28 +113,32 @@ const Heading = headingLevel;
   </p>
 
   <div id={resultsId} class={`at-card-grid at-card-grid--${columns}`} data-at-card-filter-results>
-    {items.map((item) => <a
-      class="at-card"
-      href={withBase(item.href)}
-      data-at-card-search={cardSearchText(item)}
-    >
-      {item.image && <div class="at-card-image-frame">
-        <Image
-          src={item.image}
-          alt={item.imageAlt ?? item.title}
-          {...sizing(item.image)}
-          class="at-card-image"
-          loading="lazy"
-        />
-      </div>}
-      <div class="at-card-body">
-        <Heading class="at-card-title">{item.title}</Heading>
-        {item.badges && item.badges.length > 0 && <p class="at-card-badges">
-          {item.badges.map((badge) => <span class="at-card-badge">{badge}</span>)}
-        </p>}
-        {item.description && <p>{item.description}</p>}
-      </div>
-    </a>)}
+    {items.map((item) => (
+      <a class="at-card" href={withBase(item.href)} data-at-card-search={cardSearchText(item)}>
+        {item.image && (
+          <div class="at-card-image-frame">
+            <Image
+              src={item.image}
+              alt={item.imageAlt ?? item.title}
+              {...sizing(item.image)}
+              class="at-card-image"
+              loading="lazy"
+            />
+          </div>
+        )}
+        <div class="at-card-body">
+          <Heading class="at-card-title">{item.title}</Heading>
+          {item.badges && item.badges.length > 0 && (
+            <p class="at-card-badges">
+              {item.badges.map((badge) => (
+                <span class="at-card-badge">{badge}</span>
+              ))}
+            </p>
+          )}
+          {item.description && <p>{item.description}</p>}
+        </div>
+      </a>
+    ))}
   </div>
   <p class="at-card-filter-empty" data-at-card-filter-empty hidden></p>
 </div>

@@ -71,24 +71,26 @@ const currentPath = Astro.url.pathname;
               />
             )}
           </span>
-          {logoCompact && <span class="at-nav-logo-compact">
-            <img
-              src={logoCompact.src}
-              width={logoCompact.width}
-              height={logoCompact.height}
-              alt={name}
-              class:list={["at-nav-logo", { "at-nav-logo--has-dark": !!logoCompactDark }]}
-            />
-            {logoCompactDark && (
+          {logoCompact && (
+            <span class="at-nav-logo-compact">
               <img
-                src={logoCompactDark.src}
-                width={logoCompactDark.width}
-                height={logoCompactDark.height}
+                src={logoCompact.src}
+                width={logoCompact.width}
+                height={logoCompact.height}
                 alt={name}
-                class="at-nav-logo at-nav-logo--dark"
+                class:list={["at-nav-logo", { "at-nav-logo--has-dark": !!logoCompactDark }]}
               />
-            )}
-          </span>}
+              {logoCompactDark && (
+                <img
+                  src={logoCompactDark.src}
+                  width={logoCompactDark.width}
+                  height={logoCompactDark.height}
+                  alt={name}
+                  class="at-nav-logo at-nav-logo--dark"
+                />
+              )}
+            </span>
+          )}
         </>
       ) : (
         <span class="at-nav-wordmark">{name}</span>
@@ -107,26 +109,30 @@ const currentPath = Astro.url.pathname;
         </button>
         <div class="at-nav-links-wrapper">
           <ul class="at-nav-links" id="at-nav-menu" role="list">
-            {links.map((link) => <li>
-              <a
-                href={withBase(link.href)}
-                aria-current={isCurrentLink(currentPath, link.href) ? "page" : undefined}
-              >
-                {link.text}
-              </a>
-            </li>)}
+            {links.map((link) => (
+              <li>
+                <a
+                  href={withBase(link.href)}
+                  aria-current={isCurrentLink(currentPath, link.href) ? "page" : undefined}
+                >
+                  {link.text}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </>
     )}
-    {search && <button
-      class="at-icon-button at-search-trigger"
-      aria-label={labels.searchButton}
-      title={labels.searchButton}
-      data-search-trigger
-    >
-      <Icon name="search" size={20} />
-    </button>}
+    {search && (
+      <button
+        class="at-icon-button at-search-trigger"
+        aria-label={labels.searchButton}
+        title={labels.searchButton}
+        data-search-trigger
+      >
+        <Icon name="search" size={20} />
+      </button>
+    )}
   </div>
   {search && <SearchDialog basePath={import.meta.env.BASE_URL} labels={labels} />}
 </nav>
