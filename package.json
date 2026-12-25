@@ -78,8 +78,8 @@
     "extract-props": "node scripts/extract-props.ts",
     "icons": "node scripts/list-icons.mjs",
     "lint": "oxlint && pnpm lint:css",
-    "lint:css": "stylelint '**/*.css' --allow-empty-input",
-    "lint:css:fix": "stylelint '**/*.css' --fix --allow-empty-input",
+    "lint:css": "stylelint '**/*.{css,astro}' --allow-empty-input",
+    "lint:css:fix": "stylelint '**/*.{css,astro}' --fix --allow-empty-input",
     "lint:fix": "oxlint --fix && pnpm lint:css:fix",
     "format": "oxfmt .",
     "format:check": "oxfmt --check ."
@@ -118,6 +118,7 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
+    "postcss-html": "^2.0.1",
     "rehype-stringify": "^10.0.1",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
