@@ -1,20 +1,21 @@
 # astro-theme-university
 
-An Astro 7 theme package for university-style sites — layouts, progressively
-enhanced components, content helpers, post-build checks (accessibility and
-broken links), Pagefind search, and a Reveal.js deck theme for
-[astromotion](https://github.com/ANUcybernetics/astromotion) slide decks. It
+An Astro 7 theme package for university-style sites. It has layouts,
+progressively enhanced components, content helpers, post-build checks
+(accessibility and broken links), Pagefind search, and a Reveal.js deck theme
+for [astromotion](https://github.com/ANUcybernetics/astromotion) slide decks. It
 builds static sites and also styles [EmDash](#emdash-sites) CMS sites.
 
 **Documentation:** <https://anucybernetics.github.io/astro-theme-university/>
 
-The theme is deliberately institutional in feel — sticky nav with logo or text
-wordmark, hero banners, a footer with legal links, partnership band, and
-acknowledgement section — but ships no institution's branding. Brands are data:
+The theme is deliberately institutional in feel. It has a sticky nav with logo
+or text wordmark, hero banners, and a footer with legal links, partnership band
+and acknowledgement section, but no institution's branding. You supply a brand
+in two parts:
 
 - **colours**: override `--at-primary` from a CSS file imported after the theme
-  styles. Every semantic token — links, headings, table headers, surface tints,
-  the deck tint scales — derives from it via CSS relative colour syntax, so one
+  styles. Every semantic token (links, headings, table headers, surface tints,
+  the deck tint scales) derives from it via CSS relative colour syntax, so one
   custom property re-themes the whole site and any decks; `--at-tertiary`
   colours info callouts and `--at-secondary` feeds the deck tint scales.
 - **logos and footer data**: pass `logo`, `logoDark`, `favicon`, `legalLinks`,
@@ -31,7 +32,7 @@ for the content model and build-time validation.
 
 ## Quick start
 
-The fastest route is to copy the starter in `examples/base` — a complete site
+The fastest route is to copy the starter in `examples/base`, a complete site
 with the theme wired up and a GitHub Pages deploy workflow:
 
 ```bash
@@ -77,14 +78,14 @@ covers the peer dependencies and project setup in full.
 
 The same look and branding work in sites run by [EmDash](https://emdashcms.com),
 the Astro-based CMS. EmDash "themes" are templates copied into each new site, so
-nothing changes after the copy; here the theme stays a dependency instead, and a
-theme bump reaches EmDash sites the same way it reaches static ones. The
+later changes to a template don't reach the site. This theme stays a dependency,
+so a theme bump reaches EmDash sites the same way it reaches static ones. The
 `astro-theme-university/emdash` subpath adds:
 
 - `EmDashLayout` --- `BaseLayout` with the site name, tagline and nav taken from
   EmDash's settings and a menu (`"primary"` by default), and EmDash's head and
-  body hooks placed where plugins expect them. EmDash owns SEO meta, so the
-  theme's description and Open Graph tags are switched off.
+  body hooks placed where plugins expect them. EmDash generates the SEO meta, so
+  the theme's description and Open Graph tags are switched off.
 - `universityBlocks()` --- an EmDash plugin that adds the theme's block types (a
   callout, whose text takes `[text](url)` links, `**bold**` and `*emphasis*`,
   and a call-to-action button) to the rich-text editor and renders them, plus
@@ -162,8 +163,8 @@ pnpm dev           # docs site
 The docs site deploys to GitHub Pages from `main`
 (`.github/workflows/docs.yml`).
 
-Releases: `scripts/release.sh <patch|minor|major|x.y.z> [reason]` — tags
-`vX.Y.Z` and pushes. Consumers pin exact release tags.
+To release, run `scripts/release.sh <patch|minor|major|x.y.z> [reason]`, which
+tags `vX.Y.Z` and pushes. Consumers pin exact release tags.
 
 ## Licence
 
