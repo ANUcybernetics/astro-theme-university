@@ -154,7 +154,7 @@ fresh-consumer fixture installed on its own by the tests.
 ```bash
 pnpm install
 pnpm test          # every suite, including the fresh-consumer example builds
-pnpm test:examples # only the example builds under tests/
+pnpm test:examples # only the suites in tests/, which include those builds
 pnpm typecheck     # integration surface + docs astro check
 pnpm dev           # docs site
 ```
