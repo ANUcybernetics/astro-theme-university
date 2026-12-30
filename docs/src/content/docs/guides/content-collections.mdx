@@ -11,25 +11,26 @@ page shapes.
 
 ## Defining a collection
 
-### The fast path: `definePageCollection`
+### `definePageCollection` for pages
 
 For a standard page shape (`title`, optional `description`, optional
-`heroImage`, `published`), `definePageCollection` ships the schema. `heroImage`
-accepts a relative image path (validated and optimised through Astro's image
-pipeline) or an absolute `http(s)://` URL for a remote, pre-encoded hero:
+`heroImage`, `published`), `definePageCollection` provides the schema.
+`heroImage` accepts a relative image path (validated and optimised through
+Astro's image pipeline) or an absolute `http(s)://` URL for a remote,
+pre-encoded hero:
 
 ```ts
 // src/content.config.ts
 import { definePageCollection } from "astro-theme-university/schemas";
 
-// Strict schema: unknown frontmatter fields will fail the content sync.
+// Frontmatter fields that the schema doesn't define are dropped.
 const pages = definePageCollection();
 
 export const collections = { pages };
 ```
 
-Pass `passthrough: true` to accept arbitrary extra frontmatter fields without
-updating the schema. This is the default in the base starter example.
+Pass `passthrough: true` to keep arbitrary extra frontmatter fields without
+updating the schema. The base starter example does this.
 
 To extend the base schema, import `pageSchema` and use it inside a regular
 `defineCollection` call, so TypeScript still infers the extended shape:
@@ -50,7 +51,7 @@ const docs = defineCollection({
 });
 ```
 
-### The manual path: `defineCollection`
+### `defineCollection` for other shapes
 
 If your collection doesn't fit the page shape, define it the usual way with
 Astro's own helpers:
@@ -83,7 +84,8 @@ src/content/posts/
   announcing-something.md
 ```
 
-Frontmatter must match the schema; TypeScript flags mismatches at build time.
+Frontmatter must match the schema; Astro validates it and fails the build on a
+mismatch.
 
 ## Creating a dynamic route
 

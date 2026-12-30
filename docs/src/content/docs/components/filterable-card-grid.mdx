@@ -14,9 +14,8 @@ import FilterableCardGrid from "astro-theme-university/components/FilterableCard
 
 The FilterableCardGrid component renders a list of items as cards with a
 searchbox above the grid. Typing into the searchbox filters the visible cards
-live by matching against the item's title, description, tags, and badges. It is
-designed as a drop-in replacement for `CardGrid` + `Card` on collection listing
-pages.
+live by matching against the item's title, description, tags, and badges. Use it
+in place of `CardGrid` + `Card` on collection listing pages.
 
 Each item can carry two kinds of metadata beyond its title and description:
 `tags` are searchable but invisible, while `badges` are short labels (e.g.
@@ -75,7 +74,7 @@ const items = [
       {
         title: "CardGrid",
         href: "/docs/components/card-grid/",
-        description: "Responsive grid for arranging cards in 2 or 3 columns.",
+        description: "Responsive grid for arranging cards.",
         tags: ["layout"],
       },
       {

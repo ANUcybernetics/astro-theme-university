@@ -1,8 +1,8 @@
 ---
 title: Project setup
 description:
-  Recommended directory structure, TypeScript configuration, tooling, and
-  creating pages with the theme.
+  A recommended directory structure and tooling, TypeScript configuration, and
+  how to create pages with the theme.
 section: getting-started
 order: 3
 heroImage: ../../../assets/images/hero/abstract-01.svg
@@ -54,12 +54,11 @@ This gives you path resolution for theme imports like
 
 The theme integration registers [Lightning CSS](https://lightningcss.dev/) as
 the [Vite](https://vite.dev/) CSS transformer automatically, so you don't need
-to configure it. This enables modern CSS features --- nesting, custom media
-queries, and colour functions --- with broad browser support.
+to configure it. You can use CSS features such as nesting and colour functions
+in your stylesheets.
 
 If you add your own stylesheets, import them in your pages or layouts as usual.
-The theme's styles use `@layer` to keep specificity predictable, so your
-overrides will take effect without fighting the cascade.
+The theme's styles use `@layer`, so your unlayered rules override them.
 
 ```astro
 ---
@@ -124,19 +123,19 @@ const pages = definePageCollection();
 export const collections = { pages };
 ```
 
-See [content collections](/docs/guides/content-collections/) for extending the
-base schema with custom fields, and for the `defineCollection` fallback path if
-you need a different shape.
+See [content collections](/docs/guides/content-collections/) for how to extend
+the base schema with custom fields, and how to use `defineCollection` if you
+need a different shape.
 
 ## Recommended tooling
 
 The theme is developed with oxlint and oxfmt for linting and formatting. For a
 consistent setup:
 
-- **[oxlint](https://oxc.rs/docs/guide/usage/linter)** for fast
-  JavaScript/TypeScript linting
-- **[oxfmt](https://oxc.rs/docs/guide/usage/formatter)** for fast formatting
-  across `.ts`, `.js`, `.json`, `.md`, and `.css` files
+- **[oxlint](https://oxc.rs/docs/guide/usage/linter)** for JavaScript and
+  TypeScript linting
+- **[oxfmt](https://oxc.rs/docs/guide/usage/formatter)** for formatting `.ts`,
+  `.js`, `.json`, `.md`, and `.css` files
 - **[stylelint](https://stylelint.io/)** for CSS linting
 
 These are optional --- the theme works without any of them.

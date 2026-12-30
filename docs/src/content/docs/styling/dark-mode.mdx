@@ -1,15 +1,15 @@
 ---
 title: Dark mode
 description:
-  How the theme handles dark mode, including the toggle, persistence, and custom
-  dark styles.
+  The dark mode toggle, how the reader's choice is saved, and how to write
+  custom dark styles.
 section: styling
 order: 3
 heroImage: ../../../assets/images/hero/abstract-01.svg
 ---
 
-The theme ships with full dark mode support. Light mode is the default, and
-users can toggle between modes using the native button in the footer.
+The theme has light and dark modes. It follows the reader's system preference
+until they choose a mode with the button in the footer.
 
 ## How it works
 
@@ -41,9 +41,9 @@ browser never flashes the wrong theme.
 
 ## Theme toggle
 
-The footer renders a progressively enhanced button that switches between light
-and dark modes, included automatically with BaseLayout. It updates both the
-`data-theme` attribute and the `localStorage` value when clicked.
+The `BaseLayout` footer includes a button that switches between light and dark
+modes. Clicking it updates both the `data-theme` attribute and the
+`localStorage` value.
 
 ## Adding custom dark mode styles
 
@@ -67,8 +67,12 @@ between modes, so a separate dark mode rule is often unnecessary.
 
 ## Forcing a specific theme
 
-If your site should only use one mode, you can set the `data-theme` attribute
-directly and hide the toggle. Add this to your override CSS:
+If your site should only use one mode, pass `colorScheme="light"` or `"dark"` to
+`BaseLayout`. That fixes the `data-theme` value, skips preference detection, and
+leaves the toggle out of the footer.
+
+In a layout that controls the document shell itself, set `color-scheme` and hide
+the toggle in CSS:
 
 ```css
 /* Force light mode */
@@ -81,8 +85,3 @@ directly and hide the toggle. Add this to your override CSS:
   display: none;
 }
 ```
-
-Prefer `<BaseLayout colorScheme="light">` or `"dark"`: that fixes the
-`data-theme` value, skips preference detection, and tells the footer not to
-render the toggle. The CSS override above is useful only in a layout that
-controls the document shell itself.

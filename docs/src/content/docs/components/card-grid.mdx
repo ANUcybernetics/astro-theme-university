@@ -1,8 +1,8 @@
 ---
 title: CardGrid
 description:
-  A responsive grid layout for arranging Card components in 2 or 3 column
-  configurations.
+  A responsive grid for Card components, with a choice of two minimum card
+  widths.
 section: components
 order: 3
 heroImage: ../../../assets/images/hero/abstract-02.svg
@@ -13,8 +13,10 @@ import Example from "../../../components/Example.astro";
 import CardGrid from "astro-theme-university/components/CardGrid.astro";
 import Card from "astro-theme-university/components/Card.astro";
 
-The CardGrid component arranges Card components in a responsive grid. It
-supports 2 or 3 column layouts and collapses gracefully on smaller screens.
+The CardGrid component arranges Card components in a responsive grid. The
+`columns` prop sets the minimum card width (20rem for `2`, 16rem for `3`), and
+the grid fits as many columns as it has room for. At the default 48rem content
+width, both settings give two columns.
 
 ```astro
 ---
@@ -31,7 +33,7 @@ The component accepts a default slot, intended for Card components.
 
 ## Examples
 
-<Example label="3-column grid (default)">
+<Example label="columns={3} (default)">
   <CardGrid>
     <Card title="Installation">
       <p>Get up and running in minutes.</p>
@@ -45,7 +47,7 @@ The component accepts a default slot, intended for Card components.
   </CardGrid>
 </Example>
 
-<Example label="2-column grid">
+<Example label="columns={2}">
   <CardGrid columns={2}>
     <Card title="Components">
       <p>Pre-built UI components for common patterns.</p>

@@ -8,8 +8,8 @@ order: 4
 heroImage: ../../../assets/images/hero/abstract-05.svg
 ---
 
-The theme organises its styles using CSS cascade layers, giving predictable
-control over specificity without `!important`.
+The theme puts its styles in CSS cascade layers, so you can override them
+without `!important`.
 
 ## Layer structure
 
@@ -45,12 +45,11 @@ This is the recommended approach for most customisation.
 
 ## Adding your own layers
 
-For finer control, declare your own layers interleaved with the theme's. The
-`@layer` order statement must come before any layer content, so place it at the
-top of your main CSS file:
+For finer control, declare your own layers. The `@layer` order statement must
+come before any layer content, so place it at the top of your main CSS file:
 
 ```css
-@layer at.tokens, at.base, my.utilities, at.components, my.overrides;
+@layer at.tokens, at.base, at.components, my.utilities, my.overrides;
 
 @layer my.utilities {
   .visually-hidden {
@@ -70,8 +69,10 @@ top of your main CSS file:
 }
 ```
 
-Here `my.utilities` sits between `at.base` and `at.components`; `my.overrides`
-comes after all theme layers.
+A dot in a layer name means nesting: `at.base` is the `base` layer inside `at`.
+The theme's three layers are therefore ordered as one group, and you can't place
+a `my.*` layer between them. Here both of your layers come after all theme
+layers, with `my.overrides` taking precedence over `my.utilities`.
 
 ## When to use layers vs unlayered CSS
 

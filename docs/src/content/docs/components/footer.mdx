@@ -10,11 +10,10 @@ heroImage: ../../../assets/images/hero/abstract-01.svg
 
 import PropsTable from "../../../components/PropsTable.astro";
 
-The Footer component provides a comprehensive site footer. Everything in it is
-data-driven: contact information, social media links, an institutional
-acknowledgement, partnership logos, legal links, regulatory metadata, and a
-Creative Commons licence statement all render only when you pass them as props.
-The theme ships no institutional defaults.
+The Footer component is the site footer. Contact information, social media
+links, an institutional acknowledgement, partnership logos, legal links,
+regulatory metadata, and a Creative Commons licence statement each render only
+when you pass them as props. The theme ships no institutional defaults.
 
 ```astro
 ---
@@ -68,7 +67,6 @@ import Footer from "astro-theme-university/components/Footer.astro";
 ---
 
 <Footer
-  name="School of Examples"
   contact={{
     description: "School of Examples, Example University",
     address: "Building 1, Example Road, Canberra ACT 2601",
@@ -98,7 +96,6 @@ or a branding package that exports them as a props object:
 
 ```astro
 <Footer
-  name="Example University"
   acknowledgement={{
     title: "Acknowledgement",
     text: "Example University acknowledges the traditional custodians of the lands on which it stands.",
@@ -114,8 +111,7 @@ or a branding package that exports them as a props object:
 The dark band above the acknowledgement renders only when there's something to
 put in it --- an `acknowledgement.logo` or at least one `partnerships` entry.
 All these props default to empty, so a footer supplying none of them shows only
-the contact details, socials, licence, and colour-scheme toggle. The `name` prop
-is accepted for parity with `BaseLayout` but isn't rendered.
+the contact details, socials, licence, and colour-scheme toggle.
 
 ## Supported licences
 

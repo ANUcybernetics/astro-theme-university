@@ -47,10 +47,10 @@ write there (astromotion's deck assets, a generated JSON endpoint) wherever the
 site lists them in `integrations`.
 
 `checkTokens` fails the build on a `var(--at-*)` reference to a custom property
-nothing defines. `--at-` is the theme's namespace, so a name it doesn't define
-is a typo or an invention, and a fallback makes it worse: the literal quietly
-becomes the real value and stops following the colour scheme, which reads as
-correct in one mode and unreadable in the other. Give your own variables your
+nothing defines. `--at-` is the theme's namespace, so an undefined `--at-` name
+is a mistake. A fallback hides the mistake: the literal in the fallback is used
+as the value and doesn't follow the colour scheme, so the element can look
+correct in one mode and be unreadable in the other. Give your own variables your
 own prefix.
 
 ### Default layout
@@ -104,7 +104,7 @@ heroTitle: About us
 
 For remote images with responsive variants, pass a `RemoteImage` object
 (`{ src, width?, height?, srcset?, sizes? }`) to the layout's `heroImage` prop
-from a page's own frontmatter-free code instead.
+from an `.astro` page instead.
 
 ### LLM content
 
@@ -128,18 +128,19 @@ include quantum computing, climate modelling, and policy analysis.
 The theme appends a line linking `/llms-full.txt` with its size, then the page
 index: every published page with its title and description, grouped into one
 `##` section per top-level path that holds more than one page (headed by that
-path's listing page title), with the rest under `## Pages`. Numbered URLs sort
-numerically, so `week-10` follows `week-9`. If `src/llms.md` doesn't exist, the
-theme falls back to a minimal header using the site name from your theme
-options. Root-relative links in the preamble (`[API](/api/index.json)`) are
-rewritten to absolute URLs under your `site` and `base`, since an agent reading
-the file has no page to resolve them against.
+path's listing page title, or by the path segment if there is no listing page),
+with the rest under `## Pages`. Numbered URLs sort numerically, so `week-10`
+follows `week-9`. If `src/llms.md` doesn't exist, the theme falls back to a
+minimal header using the site name from your theme options. Root-relative links
+in the preamble (`[API](/api/index.json)`) are rewritten to absolute URLs under
+your `site` and `base`, since an agent reading the file has no page to resolve
+them against.
 
 Every indexed page also gets a markdown twin beside its HTML, at the HTML path
 plus `.md` (`/topics/x/` → `/topics/x/index.html.md`), and its head carries a
 `<link rel="alternate" type="text/markdown">` pointing at that twin --- so an
 agent handed one page's URL gets that page as markdown rather than the
-whole-site index. Pages that aren't indexed (unlisted ones, `.astro`-only
+whole-site index. Pages that aren't indexed (unlisted pages, `.astro`-only
 routes) keep a link to `/llms.txt` instead. The links are emitted only when
 `llmsTxt` is on, and respect your configured `base` path.
 
@@ -169,21 +170,21 @@ is listed at the URL its route serves, and its readable text becomes its
 markdown twin. Decks are left out of `/llms-full.txt`, since their prose
 restates pages it already carries. Speaker notes are included, since they are
 already in the deck's HTML; authoring comments are not, since they are stripped
-from it. A deck marked `published: false` or `unlisted: true` is left out, the
-same keys a content collection entry uses.
+from it. A deck marked `published: false` is left out. A deck marked
+`unlisted: true` is kept out of `/llms.txt` and `/llms-full.txt` but still gets
+its markdown twin.
 
 ### Citation
 
-A `CITATION.cff` at the project root tells readers, human and machine, how to
-credit the site. When the file exists, every page's head carries schema.org
-JSON-LD (the page as part of the cited work, with its authors, ORCIDs, licence
-and DOI) and a `<link rel="cite-as">` to the DOI or URL. With `llmsTxt` on,
-`/llms.txt` gains a "Citing this site" block after its preamble, and every
-markdown twin and every page in `/llms-full.txt` ends with its source URL,
-licence and a formatted citation, so text copied out of context still names
-where it came from.
+A `CITATION.cff` at the project root tells people and software how to credit the
+site. When the file exists, every page's head carries schema.org JSON-LD (the
+page as part of the cited work, with its authors, ORCIDs, licence and DOI) and a
+`<link rel="cite-as">` to the DOI or URL. With `llmsTxt` on, `/llms.txt` gains a
+"Citing this site" block after its preamble, and every markdown twin and every
+page in `/llms-full.txt` ends with its source URL, licence and a formatted
+citation, so a passage copied on its own still names its source.
 
-Fields under `preferred-citation` win over the file's top level, which lets the
+Fields under `preferred-citation` override the file's top level, which lets the
 citation name an issuing institution (`preferred-citation.institution`) apart
 from the authors' own affiliations --- a course taught by one school and written
 by someone employed at another, say:
@@ -282,8 +283,8 @@ import { siteConfig } from "../site-config";
 </BaseLayout>
 ```
 
-This pattern means adding a new nav link or changing the site name is a single
-edit in `site-config.ts`.
+Adding a nav link or changing the site name is then a single edit in
+`site-config.ts`.
 
 ### BaseLayout props
 

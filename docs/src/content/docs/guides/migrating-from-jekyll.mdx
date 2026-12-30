@@ -6,9 +6,8 @@ order: 6
 heroImage: ../../../assets/images/hero/abstract-06.svg
 ---
 
-If you're coming from a [Jekyll](https://jekyllrb.com/) site, this guide covers
-the key steps and differences. The content structure maps closely, so migration
-is mostly mechanical, but a few concepts differ.
+The content structure of a [Jekyll](https://jekyllrb.com/) site maps closely to
+Astro's, so migration is mostly mechanical. A few concepts differ.
 
 ## High-level steps
 
@@ -33,7 +32,8 @@ _posts/2024-03-15-my-post.md
 src/content/posts/my-post.md
 ```
 
-The date and slug are handled through frontmatter rather than the filename. See
+The date goes in frontmatter. The slug still comes from the filename, unless a
+`slug` field in frontmatter overrides it. See
 [content collections](/docs/guides/content-collections) for the full setup.
 
 ## Frontmatter changes
@@ -84,8 +84,8 @@ import Figure from "../components/Figure.astro";
 <Figure src="photo.jpg" alt="A photo" />
 ```
 
-The same applies in Markdown/MDX content files: import components at the top and
-use them inline.
+The same applies in MDX content files: import components at the top and use them
+inline. Plain `.md` files can't import components.
 
 ## Data files
 
@@ -112,5 +112,7 @@ referenced with site-relative paths. In Astro, you have two options:
 
 ## No Gemfile
 
-Dependencies are managed through `package.json` with npm or pnpm instead of a
-`Gemfile`. The theme is installed as a regular npm package.
+Dependencies are managed through `package.json` with pnpm instead of a
+`Gemfile`. The theme isn't published to npm; you
+[install it from a tagged release](/docs/getting-started/installation/) of its
+Git repository.

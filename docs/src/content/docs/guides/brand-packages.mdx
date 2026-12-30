@@ -17,13 +17,12 @@ theme.
 
 Institutional brand assets are usually trademarked, so brand packages tend to
 live on an institution's own Git host rather than on a public registry. The
-theme doesn't care where the package comes from; only that it exports the two
-halves below.
+theme accepts a package from any source, as long as it has the two exports
+below.
 
 ## Anatomy of a brand package
 
-A brand package is a plain npm package with no build step. Two exports do the
-work:
+A brand package is a plain npm package with no build step. It has two exports.
 
 **A stylesheet** that overrides the palette. Because the theme declares its
 tokens inside `@layer at.tokens`, unlayered declarations win the cascade
@@ -38,10 +37,11 @@ regardless of import order, so the file is just custom properties:
 }
 ```
 
-Every semantic colour on the web side derives from `--at-primary`;
-`--at-tertiary` colours info callouts, and `--at-secondary` reaches only the
-deck tint scales (see [customisation](/docs/styling/customisation/)). A brand
-with hand-tuned link or hover colours pins those tokens in the same file.
+On the web side, semantic colours derive from `--at-primary`, except the status
+colours: info takes `--at-tertiary`, and success, warning and error are fixed.
+`--at-secondary` is used only in decks (see
+[customisation](/docs/styling/customisation/)). A brand with hand-tuned link or
+hover colours pins those tokens in the same file.
 
 **A branding object** shaped to spread straight into `BaseLayout` or
 `defineSiteConfig`. It carries the props the theme renders only when given:

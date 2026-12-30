@@ -65,11 +65,10 @@ consistency.
 
 :::info
 
-Browsers are beginning to ship `appearance: base-select`, a CSS property that
-makes `<select>` elements fully styleable without JavaScript. It's stable in
-Chrome/Edge 135+ but not yet available in Firefox or Safari. Worth watching ---
-once support is broader it will replace the `appearance: none` workaround used
-here.
+`appearance: base-select` makes `<select>` elements fully styleable without
+JavaScript, but
+[not every browser supports it yet](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/appearance#browser_compatibility).
+Once they all do, it can replace the `appearance: none` workaround used here.
 
 :::
 
@@ -166,9 +165,9 @@ Add the `disabled` attribute to any form element.
 
 ## Notes
 
-Form styles live in the `at.base` layer, so they apply to all form elements
-without extra markup. They're intentionally minimal --- a consistent, accessible
-foundation you can extend with your own CSS in a higher-priority layer.
+Form styles live in the `at.base` layer and apply to all form elements without
+extra markup. They're intentionally minimal, so extend them with your own CSS in
+a higher-priority layer.
 
 A label that follows a field gets a top margin, so stacked fields need no
 wrappers: each label sits closer to its own field than to the field above.
@@ -180,9 +179,9 @@ the checkbox examples above.
 ## Label–value lists
 
 A `<dl>` with no class lays its terms and descriptions out as two columns: terms
-right-aligned against their values, the longest term setting the column width.
-Pairs sit further apart than a term sits from its value, so each reads as one
-group, and translated labels need no fixed width or breakpoint.
+right-aligned against their values, the longest term setting the column width,
+so translated labels need no fixed width or breakpoint. Pairs sit further apart
+than a term sits from its value, so each reads as one group.
 
 ```html
 <dl>

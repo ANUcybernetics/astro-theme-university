@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
         env:
@@ -98,9 +98,10 @@ You can also add a `netlify.toml` to your repository:
 
 ## Base path configuration
 
-If your site isn't served from the domain root, `astro.config.ts`'s `base`
-option prefixes all internal links and asset paths automatically. This applies
-to every deployment target, not just GitHub Pages.
+If your site isn't served from the domain root, set `base` in `astro.config.ts`.
+Astro then prefixes the asset paths it generates, and the theme prefixes links
+in markdown and in its nav, sidebar and card components. This applies to every
+deployment target, including GitHub Pages.
 
 ```js
 import { defineConfig } from "astro/config";

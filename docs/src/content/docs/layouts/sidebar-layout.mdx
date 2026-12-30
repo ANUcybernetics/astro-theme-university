@@ -47,9 +47,9 @@ const sidebar: SidebarSection[] = [
 
 ## Props
 
-SidebarLayout accepts the same site-wide props as
-[BaseLayout](/docs/layouts/base-layout/) (`name`, `links`, `contact`, `socials`,
-`licence`) plus the following:
+SidebarLayout accepts all [BaseLayout props](/docs/layouts/base-layout/),
+including site-wide ones such as `name`, `links`, `contact`, `socials`, and
+`licence`, plus the following:
 
 <PropsTable component="layouts/SidebarLayout" />
 
@@ -110,14 +110,12 @@ const sidebar: SidebarSection[] = SECTION_ORDER.flatMap((section) => {
 ## Responsive behaviour
 
 The sidebar is rendered as a 16rem sticky column on viewports wider than 768px.
-Below that breakpoint the sidebar is hidden entirely --- consumers who want
-mobile navigation should provide a separate summary/details expander in their
-page scripts.
+Below that breakpoint the sidebar is hidden entirely. If you want mobile
+navigation, add a separate `<details>` expander to the page.
 
-## Why the sidebar is optional
+## Pages without a sidebar
 
 SidebarLayout's sidebar CSS is gated on `body:has(.at-sidebar)`, so pages that
 don't pass a `sidebar` prop inherit the default BaseLayout grid with centred
 content. This lets you use SidebarLayout as a single layout for your whole docs
-tree, toggling the sidebar on a per-page basis if some pages should render
-full-width.
+tree, leaving out the sidebar on pages that shouldn't have one.

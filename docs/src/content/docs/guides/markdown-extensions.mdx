@@ -1,8 +1,8 @@
 ---
 title: Markdown extensions
 description:
-  "Markdown and MDX features the theme adds: heading IDs, smart typography,
-  callouts, and MDX expressions."
+  "Markdown features the theme adds (heading IDs, smart typography, base-path
+  links, callouts and scrollable tables), and how to use MDX expressions."
 section: guides
 order: 4
 heroImage: ../../../assets/images/hero/abstract-05.svg
@@ -38,7 +38,8 @@ Example deep links on this page: [smart typography](#smart-typography),
 
 A custom ID helps when heading text is long, might change, or you want a
 readable fragment for cross-page links. Otherwise the ID auto-generates from the
-heading text: spaces become hyphens, everything lowercased.
+heading text: it is lowercased, punctuation is dropped and spaces become
+hyphens.
 
 ## Autolinked headings
 
@@ -144,8 +145,8 @@ component syntax.
 ## Syntax highlighting
 
 Fenced code blocks get syntax highlighting via [Shiki](https://shiki.style/)
-with the theme's custom light and dark colour schemes that match the site's
-colour scheme. Just specify the language after the opening fence:
+with the theme's own light and dark highlighting themes, which follow the site's
+colour scheme. Specify the language after the opening fence:
 
 ````md
 ```ts

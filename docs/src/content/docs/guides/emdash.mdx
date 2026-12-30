@@ -72,9 +72,9 @@ Rich text needs no other wiring: headings, lists, links, quotes and code take
 the theme's styles as they are. Some things work differently from a static
 build:
 
-- EmDash renders pages on request, so the post-build accessibility, link and
-  token checks have no built pages to scan, and Pagefind has none to index. Use
-  EmDash's `LiveSearch` for search.
+- EmDash renders pages on request, so the post-build accessibility and link
+  checks have no built pages to scan, and Pagefind has none to index. The token
+  check still reads the built stylesheets. Use EmDash's `LiveSearch` for search.
 - Logos and the favicon come from the brand object, not EmDash's settings.
 - A block type's field names are stored in every saved block, so renaming one is
   a breaking change: content saved under the old name loses that field.

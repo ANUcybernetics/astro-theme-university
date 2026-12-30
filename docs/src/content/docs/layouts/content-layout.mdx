@@ -1,8 +1,8 @@
 ---
 title: ContentLayout
 description:
-  A convenience layout that wraps BaseLayout with a page title, optional
-  description, and optional hero image.
+  BaseLayout plus a page title, an optional lead paragraph, and an optional hero
+  image.
 section: layouts
 order: 2
 heroImage: ../../../assets/images/hero/abstract-02.svg
@@ -10,9 +10,8 @@ heroImage: ../../../assets/images/hero/abstract-02.svg
 
 import PropsTable from "../../../components/PropsTable.astro";
 
-ContentLayout extends BaseLayout with a common content page pattern --- an
-`<h1>` title, an optional lead paragraph, and an optional hero banner image. It
-accepts all the same props as BaseLayout, plus a few extras.
+ContentLayout adds the usual parts of a content page to BaseLayout: an `<h1>`
+title, an optional lead paragraph, and an optional hero banner image.
 
 ```astro
 ---
@@ -29,7 +28,8 @@ import ContentLayout from "astro-theme-university/layouts/ContentLayout.astro";
 
 ## Props
 
-ContentLayout accepts all [BaseLayout props](/docs/layouts/base-layout/) plus:
+ContentLayout accepts all [BaseLayout props](/docs/layouts/base-layout/). It
+also shows `description` on the page:
 
 <PropsTable component="layouts/ContentLayout" />
 

@@ -7,15 +7,15 @@ order: 2
 heroImage: ../../../assets/images/hero/abstract-06.svg
 ---
 
-The theme's visual design is controlled entirely through CSS custom properties.
-You can change colours, typography, spacing, and layout by redefining the
-relevant `--at-*` tokens in your own CSS.
+The theme's colours, typography, spacing, and layout are set by CSS custom
+properties. Change them by redefining the relevant `--at-*` tokens in your own
+CSS.
 
 ## Re-branding
 
-Every semantic colour token on the web side derives from `--at-primary` via
-relative colour syntax, so a full re-brand is a small CSS file that overrides
-the palette:
+On web pages, the background, text, accent, link, and border colour tokens
+derive from `--at-primary` via relative colour syntax, so a full re-brand is a
+small CSS file that overrides the palette:
 
 ```css
 /* src/styles/brand.css */
@@ -40,11 +40,10 @@ import "../styles/brand.css";
 ```
 
 Headings, links, borders, surface tints, table styling, and the deck tint scales
-all re-derive from the new palette --- there's nothing else to override. Pair
-the CSS with branding props on `BaseLayout` (`logo`, `favicon`,
-`acknowledgement`, `legalLinks`, and so on) and the whole site carries your
-institution's identity. A branding package can bundle both: a brand stylesheet
-plus a props object you spread into `BaseLayout`.
+all re-derive from the new palette. To add your institution's logo and footer
+details, set the branding props on `BaseLayout` (`logo`, `favicon`,
+`acknowledgement`, `legalLinks`, and so on). A branding package can bundle both:
+a brand stylesheet plus a props object you spread into `BaseLayout`.
 
 The derived hover and active variants (`--at-primary-hover`,
 `--at-primary-active`) update automatically with the palette; brands with
@@ -63,10 +62,10 @@ the palette --- for example in `src/styles/overrides.css`:
 ```
 
 Because the theme tokens sit in the `at.tokens` layer and your overrides are
-unlayered, your values take precedence automatically --- no `!important`, no
-specificity games. Most colour tokens resolve light and dark values with
-`light-dark()`, so a plain override applies in both modes; use `light-dark()`
-yourself for mode-specific values.
+unlayered, your values take precedence without `!important` or more specific
+selectors. Most colour tokens resolve light and dark values with `light-dark()`,
+so a plain override applies in both modes; use `light-dark()` yourself for
+mode-specific values.
 
 ## Adjusting typography
 
@@ -104,8 +103,8 @@ or scope a rule to the `[data-theme="dark"]` selector. See
 
 ## Practical example
 
-A complete brand file, moving the theme to a crimson palette and tightening the
-type scale:
+A complete brand file, moving the theme to a crimson palette with tighter
+spacing and smaller type:
 
 ```css
 /* src/styles/brand.css */
@@ -121,5 +120,5 @@ type scale:
 }
 ```
 
-This keeps customisations separate from the theme: upgrades stay straightforward
-because your overrides continue to replace the same tokens.
+Keeping your overrides in your own file means a theme upgrade leaves them in
+place.

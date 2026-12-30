@@ -1,9 +1,8 @@
 ---
 title: MdxPageLayout
 description:
-  The layout to hand to the integration's defaultLayout option --- frontmatter
-  unwrapping, title joining, and the description-as-lead convention in one
-  place.
+  A base for your defaultLayout wrapper that reads MDX frontmatter, adds the
+  site name to the page title, and shows the description as a lead paragraph.
 section: layouts
 order: 4
 heroImage: ../../../assets/images/hero/abstract-04.svg
@@ -18,7 +17,7 @@ frontmatter `description` as the page's lead paragraph --- the same
 description-as-lead convention ContentLayout applies on detail routes, so the
 opening sentence is written once, in frontmatter.
 
-A site's own wrapper layout stays tiny:
+A site wraps it in a short layout of its own:
 
 ```astro
 ---

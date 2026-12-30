@@ -8,16 +8,16 @@ order: 1
 heroImage: ../../../assets/images/hero/abstract-02.svg
 ---
 
-The theme defines all visual decisions as CSS custom properties in `tokens.css`,
-declared inside the `at.tokens` layer so they can be overridden by your own
-styles without specificity battles. See
+The theme's colours, typography, spacing, and layout are CSS custom properties,
+defined in `tokens.css` and `palette.css`. They are declared inside the
+`at.tokens` layer, so your own unlayered styles override them. See
 [customisation](/docs/styling/customisation) for how to change them.
 
 ## Brand palette
 
-The brand palette is the theme's re-branding API. Every semantic colour token
-below derives from these values via relative colour syntax, so overriding
-`--at-primary` re-brands the whole theme --- headings, links, borders, surface
+The brand palette is the theme's re-branding API. The tokens under
+[Colours](#colours) derive from `--at-primary` via relative colour syntax, so
+overriding it re-brands the whole theme --- headings, links, borders, surface
 tints, and the deck palette all follow.
 
 | Token                 | Value                                                       |

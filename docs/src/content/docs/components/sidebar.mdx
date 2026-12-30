@@ -10,9 +10,9 @@ heroImage: ../../../assets/images/hero/abstract-02.svg
 import PropsTable from "../../../components/PropsTable.astro";
 
 The Sidebar component renders a sticky navigation column grouped into sections,
-with automatic `aria-current="page"` highlighting for the active link. It's used
-under the hood by [SidebarLayout](/docs/layouts/sidebar-layout/), but you can
-also use it directly inside any BaseLayout-wrapped page that needs a sidebar.
+with automatic `aria-current="page"` highlighting for the active link.
+[SidebarLayout](/docs/layouts/sidebar-layout/) uses it, and you can also use it
+directly inside any BaseLayout-wrapped page that needs a sidebar.
 
 ## Usage
 
@@ -83,7 +83,7 @@ The Sidebar renders as a 16rem sticky column on viewports wider than 768px.
 Below that breakpoint the `at-sidebar` rules in `styles/sidebar.css` hide it
 entirely via `display: none` --- there's no built-in mobile equivalent. For a
 mobile navigation experience, render a `<details>`-based summary inside the main
-column, or reach for your own drawer component.
+column, or add your own drawer component.
 
 ## Notes
 

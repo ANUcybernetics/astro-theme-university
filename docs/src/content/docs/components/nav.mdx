@@ -1,8 +1,8 @@
 ---
 title: Nav
 description:
-  The main site navigation bar with responsive mobile menu, search, and active
-  link highlighting.
+  The site's navigation bar, with a mobile menu, search, and active link
+  highlighting.
 section: components
 order: 4
 heroImage: ../../../assets/images/hero/abstract-04.svg
@@ -10,7 +10,7 @@ heroImage: ../../../assets/images/hero/abstract-04.svg
 
 import PropsTable from "../../../components/PropsTable.astro";
 
-The Nav component provides the primary site navigation. It displays your site's
+The Nav component is the site's main navigation bar. It displays your site's
 brand (a text wordmark by default, or a logo if you pass one), a list of
 navigation links, and optional search. On viewports narrower than 640px, the
 links collapse behind a hamburger menu button. The colour-scheme control lives
@@ -56,8 +56,6 @@ import Nav from "astro-theme-university/components/Nav.astro";
 ```
 
 ## Behaviour
-
-The component handles several concerns automatically:
 
 - **Active link detection** --- a link receives `aria-current="page"` on its own
   page and the pages below it, matched by whole path segments; the home link

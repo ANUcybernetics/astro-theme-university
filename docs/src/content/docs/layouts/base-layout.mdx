@@ -64,8 +64,8 @@ Page content here as markdown.
 </PageLayout>
 ```
 
-If both `heroTitle` and a `slot="hero"` are provided, both will render --- so
-pick one approach per page.
+If you provide both `heroTitle` (with a `heroImage`) and a `slot="hero"`, both
+render, so pick one approach per page.
 
 ## What it includes
 
@@ -89,10 +89,11 @@ don't need to add those yourself.
 
 ## Social cards
 
-Every page emits Open Graph and Twitter card meta, so a link pasted into Slack,
-Discord or a social feed renders as a card rather than a bare URL. Title,
-description and site name come from props you already pass; `og:url` and a
-canonical link are added when your Astro config declares a `site`.
+Unless you pass `seoMeta={false}`, every page emits Open Graph and Twitter card
+meta, so a link pasted into Slack, Discord or a social feed renders as a card
+rather than a bare URL. Title, description and site name come from props you
+already pass; `og:url` and a canonical link are added when your Astro config
+declares a `site`.
 
 The one piece with no fallback is the image. Scrapers derive `og:title` from
 `<title>` and `og:description` from the meta description, but a page with no

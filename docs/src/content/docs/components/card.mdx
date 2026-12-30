@@ -1,8 +1,6 @@
 ---
 title: Card
-description:
-  A versatile card component for displaying titled content blocks, optionally
-  linked and with images.
+description: A titled content block, with an optional link and image.
 section: components
 order: 2
 heroImage: ../../../assets/images/hero/abstract-03.svg
@@ -12,9 +10,10 @@ import PropsTable from "../../../components/PropsTable.astro";
 import Example from "../../../components/Example.astro";
 import Card from "astro-theme-university/components/Card.astro";
 
-The Card component displays content in a contained, titled block. When an `href`
-is provided the entire card renders as an `<a>` element, making the whole
-surface clickable. Without `href`, it renders as a `<div>`.
+The Card component displays content in a titled block. With an `href` and
+nothing in the [`actions` slot](#actions), the entire card renders as an `<a>`
+element, so the whole surface is clickable. Without `href`, it renders as a
+`<div>`.
 
 ```astro
 ---

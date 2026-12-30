@@ -16,8 +16,9 @@ Key concepts:
 - **ContentLayout** extends BaseLayout with a title, optional hero image, and
   lead text
 - **Hero** and **Card** components accept imported images (`ImageMetadata`) for
-  pipeline optimisation
+  pipeline optimisation, or remote images
 - all CSS custom properties use the `--at-` prefix; semantic tokens derive from
-  the `--at-primary`/`--at-secondary`/`--at-tertiary` brand palette via relative
-  colour syntax, so overriding the palette re-brands the whole theme
-- Light mode is the default; dark mode uses `[data-theme="dark"]`
+  the `--at-primary` brand colour via relative colour syntax (info colours from
+  `--at-tertiary`), so overriding the palette re-brands the theme
+- the colour scheme follows the reader's system setting by default, with a
+  toggle in the footer; dark mode uses `[data-theme="dark"]`
