@@ -8,29 +8,7 @@ builds static sites and also styles [EmDash](#emdash-sites) CMS sites.
 
 **Documentation:** <https://anucybernetics.github.io/astro-theme-university/>
 
-The theme is deliberately institutional in feel. It has a sticky nav with logo
-or text wordmark, hero banners, and a footer with legal links, partnership band
-and acknowledgement section, but no institution's branding. You supply a brand
-in two parts:
-
-- **colours**: override `--at-primary` from a CSS file imported after the theme
-  styles. Every semantic token (links, headings, table headers, surface tints,
-  the deck tint scales) derives from it via CSS relative colour syntax, so one
-  custom property re-themes the whole site and any decks; `--at-tertiary`
-  colours info callouts and `--at-secondary` feeds the deck tint scales.
-- **logos and footer data**: pass `logo`, `logoDark`, `favicon`, `legalLinks`,
-  `partnerships`, `meta`, and `acknowledgement` to `BaseLayout`. Keep them in
-  one object and spread it: `<BaseLayout {...myBranding} title={title}>`.
-
-An institution typically packages both halves as a small **brand package** (a
-stylesheet plus a branding object) that sites install alongside the theme; the
-docs'
-[brand packages guide](https://anucybernetics.github.io/astro-theme-university/docs/guides/brand-packages/)
-walks through building one. Course websites add
-[astro-course-university](https://github.com/ANUcybernetics/astro-course-university)
-for the content model and build-time validation.
-
-## Quick start
+## Setup
 
 The fastest route is to copy the starter in `examples/base`, a complete site
 with the theme wired up and a GitHub Pages deploy workflow:
@@ -49,6 +27,10 @@ isn't published to npm):
 ```bash
 pnpm add "git+https://github.com/ANUcybernetics/astro-theme-university.git#vX.Y.Z"
 ```
+
+## Usage
+
+A minimal site:
 
 ```ts
 // astro.config.ts
@@ -74,77 +56,36 @@ The
 [installation guide](https://anucybernetics.github.io/astro-theme-university/docs/getting-started/installation/)
 covers the peer dependencies and project setup in full.
 
+## Branding
+
+The theme is deliberately institutional in feel. It has a sticky nav with logo
+or text wordmark, hero banners, and a footer with legal links, partnership band
+and acknowledgement section, but no institution's branding. You supply a brand
+in two parts:
+
+- **colours**: override `--at-primary` from a CSS file imported after the theme
+  styles. Every semantic token (links, headings, table headers, surface tints,
+  the deck tint scales) derives from it via CSS relative colour syntax, so one
+  custom property re-themes the whole site and any decks; `--at-tertiary`
+  colours info callouts and `--at-secondary` feeds the deck tint scales.
+- **logos and footer data**: pass `logo`, `logoDark`, `favicon`, `legalLinks`,
+  `partnerships`, `meta`, and `acknowledgement` to `BaseLayout`. Keep them in
+  one object and spread it: `<BaseLayout {...myBranding} title={title}>`.
+
+An institution typically packages both halves as a small **brand package** (a
+stylesheet plus a branding object) that sites install alongside the theme; the
+docs'
+[brand packages guide](https://anucybernetics.github.io/astro-theme-university/docs/guides/brand-packages/)
+walks through building one. Course websites add
+[astro-course-university](https://github.com/ANUcybernetics/astro-course-university)
+for the content model and build-time validation.
+
 ## EmDash sites
 
 The same look and branding work in sites run by [EmDash](https://emdashcms.com),
-the Astro-based CMS. EmDash "themes" are templates copied into each new site, so
-later changes to a template don't reach the site. This theme stays a dependency,
-so a theme bump reaches EmDash sites the same way it reaches static ones. The
-`astro-theme-university/emdash` subpath adds:
-
-- `EmDashLayout` --- `BaseLayout` with the site name, tagline and nav taken from
-  EmDash's settings and a menu (`"primary"` by default), and EmDash's head and
-  body hooks placed where plugins expect them. EmDash generates the SEO meta, so
-  the theme's description and Open Graph tags are switched off.
-- `universityBlocks()` --- an EmDash plugin that adds the theme's block types (a
-  callout, whose text takes `[text](url)` links, `**bold**` and `*emphasis*`,
-  and a call-to-action button) to the rich-text editor and renders them, plus
-  EmDash's built-in code block and YouTube embeds (click-to-load, so the player
-  is fetched only when played), with the theme's components. Block types are
-  defined in code, so a site picks up new ones from a version bump with no seed
-  or migration.
-
-Start from an EmDash template (`npm create emdash@latest`), install the theme
-(and a brand package, if you use one) as above, and register it beside EmDash:
-
-```js
-// astro.config.mjs
-import react from "@astrojs/react";
-import { defineConfig } from "astro/config";
-import emdash from "emdash/astro";
-import universityTheme from "astro-theme-university";
-import { universityBlocks } from "astro-theme-university/emdash";
-
-export default defineConfig({
-  output: "server",
-  integrations: [
-    react(),
-    universityTheme({ search: false, brandCss: "my-brand-package/brand.css" }),
-    emdash({ plugins: [universityBlocks()] /* database, storage, … */ }),
-  ],
-});
-```
-
-Then make the template's base layout a thin wrapper (the template's pages
-already pass the props it takes: `title`, `description`, `content`, `canonical`
-and so on), spreading the brand object ahead of them:
-
-```astro
----
-// src/layouts/Base.astro
-import EmDashLayout, {
-  type EmDashLayoutProps,
-} from "astro-theme-university/emdash/EmDashLayout.astro";
-import { myBranding } from "my-brand-package";
-
-type Props = EmDashLayoutProps;
----
-
-<EmDashLayout {...myBranding} {...Astro.props}>
-  <slot />
-</EmDashLayout>
-```
-
-Rich text needs no other wiring: headings, lists, links, quotes and code take
-the theme's styles as they are. Some things work differently from a static
-build:
-
-- EmDash renders pages on request, so the post-build accessibility, link and
-  token checks have no built pages to scan, and Pagefind has none to index. Use
-  EmDash's `LiveSearch` for search.
-- Logos and the favicon come from the brand object, not EmDash's settings.
-- A block type's field names are stored in every saved block, so renaming one is
-  a breaking change: content saved under the old name loses that field.
+the Astro-based CMS. The
+[`astro-theme-university/emdash` subpath adds a layout and block types](https://anucybernetics.github.io/astro-theme-university/docs/guides/emdash/)
+for them.
 
 ## Development
 

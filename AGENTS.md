@@ -29,10 +29,11 @@ given (`legalLinks`, `partnerships`, `meta`, `acknowledgement`).
 
 ## EmDash adapter
 
-`emdash/` adapts the theme to [EmDash](https://emdashcms.com) CMS sites (see the
-README). `emdash` is an optional peer: nothing outside `emdash/` may import it,
-and changes for EmDash must stay additive for static sites. A block type's
-`action_id`s are stored in saved content, so renaming one is breaking.
+`emdash/` adapts the theme to [EmDash](https://emdashcms.com) CMS sites (see
+`docs/src/content/docs/guides/emdash.mdx`). `emdash` is an optional peer:
+nothing outside `emdash/` may import it, and changes for EmDash must stay
+additive for static sites. A block type's `action_id`s are stored in saved
+content, so renaming one is breaking.
 
 ## Commands
 

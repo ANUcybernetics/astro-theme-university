@@ -1,0 +1,80 @@
+---
+title: EmDash sites
+description:
+  Use the theme's layout and block types in a site run by EmDash, the
+  Astro-based CMS.
+section: guides
+order: 7
+heroImage: ../../../assets/images/hero/abstract-01.svg
+---
+
+EmDash "themes" are templates copied into each new site, so later changes to a
+template don't reach the site. This theme stays a dependency, so a theme bump
+reaches EmDash sites the same way it reaches static ones. The
+`astro-theme-university/emdash` subpath adds:
+
+- `EmDashLayout` --- `BaseLayout` with the site name, tagline and nav taken from
+  EmDash's settings and a menu (`"primary"` by default), and EmDash's head and
+  body hooks placed where plugins expect them. EmDash generates the SEO meta, so
+  the theme's description and Open Graph tags are switched off.
+- `universityBlocks()` --- an EmDash plugin that adds the theme's block types (a
+  callout, whose text takes `[text](url)` links, `**bold**` and `*emphasis*`,
+  and a call-to-action button) to the rich-text editor and renders them, plus
+  EmDash's built-in code block and YouTube embeds (click-to-load, so the player
+  is fetched only when played), with the theme's components. Block types are
+  defined in code, so a site picks up new ones from a version bump with no seed
+  or migration.
+
+Start from an EmDash template (`npm create emdash@latest`), install the theme
+(and a brand package, if you use one) as in the
+[installation guide](/docs/getting-started/installation/), and register it
+beside EmDash:
+
+```js
+// astro.config.mjs
+import react from "@astrojs/react";
+import { defineConfig } from "astro/config";
+import emdash from "emdash/astro";
+import universityTheme from "astro-theme-university";
+import { universityBlocks } from "astro-theme-university/emdash";
+
+export default defineConfig({
+  output: "server",
+  integrations: [
+    react(),
+    universityTheme({ search: false, brandCss: "my-brand-package/brand.css" }),
+    emdash({ plugins: [universityBlocks()] /* database, storage, … */ }),
+  ],
+});
+```
+
+Then make the template's base layout a thin wrapper (the template's pages
+already pass the props it takes: `title`, `description`, `content`, `canonical`
+and so on), spreading the brand object ahead of them:
+
+```astro
+---
+// src/layouts/Base.astro
+import EmDashLayout, {
+  type EmDashLayoutProps,
+} from "astro-theme-university/emdash/EmDashLayout.astro";
+import { myBranding } from "my-brand-package";
+
+type Props = EmDashLayoutProps;
+---
+
+<EmDashLayout {...myBranding} {...Astro.props}>
+  <slot />
+</EmDashLayout>
+```
+
+Rich text needs no other wiring: headings, lists, links, quotes and code take
+the theme's styles as they are. Some things work differently from a static
+build:
+
+- EmDash renders pages on request, so the post-build accessibility, link and
+  token checks have no built pages to scan, and Pagefind has none to index. Use
+  EmDash's `LiveSearch` for search.
+- Logos and the favicon come from the brand object, not EmDash's settings.
+- A block type's field names are stored in every saved block, so renaming one is
+  a breaking change: content saved under the old name loses that field.
