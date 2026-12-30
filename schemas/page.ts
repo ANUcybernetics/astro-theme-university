@@ -45,9 +45,8 @@ export interface DefinePageCollectionOptions {
   /** Base directory for the content glob. Defaults to `src/content/pages`. */
   base?: string;
   /**
-   * When true, the schema uses `.loose()` so consumers can add arbitrary
-   * frontmatter fields without updating the schema. When false (default), the
-   * schema is strict and unknown fields will fail the content sync.
+   * When true, the schema uses `.loose()`, so entries keep frontmatter fields
+   * that it doesn't define. When false (default), those fields are dropped.
    */
   passthrough?: boolean;
 }

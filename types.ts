@@ -95,7 +95,7 @@ export interface AcknowledgementInfo {
  * ```
  */
 export interface SiteConfig {
-  /** Site or organisational unit name. Used in nav, footer, and page titles. */
+  /** Site or organisational unit name. Used in the nav, page titles and social cards. */
   name: string;
   /** BCP 47 language of the page, for `<html lang>` (default "en"). */
   lang?: string;
