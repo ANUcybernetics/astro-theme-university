@@ -148,9 +148,9 @@ build:
 
 ## Development
 
-pnpm workspace: the package lives at the repo root, with `docs/` (the
-documentation site) as the other workspace member. `examples/base` is a
-fresh-consumer fixture installed on its own by the tests.
+pnpm workspace: the package lives at the repo root, and `docs/` (the
+documentation site) is a workspace member. `examples/base` is a fresh-consumer
+fixture installed on its own by the tests.
 
 ```bash
 pnpm install
