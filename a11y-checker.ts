@@ -80,6 +80,13 @@ async function writeCache(
   await rename(tmpPath, cachePath);
 }
 
+// Each worker can hold 1 to 2 GB while it scans a site of thousands of pages, so
+// one per core would use up the memory of a machine with many.
+const MAX_WORKERS = 8;
+
+export const workerCount = (cores: number, pages: number): number =>
+  Math.min(cores, pages, MAX_WORKERS);
+
 // axe-core walks the whole DOM synchronously, so each page is a CPU-bound unit
 // of work and a site of any size spends minutes here. Two things keep it fast:
 //
@@ -88,9 +95,10 @@ async function writeCache(
 //   cache carries exactly the hashes seen this run, so entries for deleted or
 //   changed pages age out on their own.
 // - Cache misses run in a pool of worker threads (one page in flight per
-//   worker, pulled from a shared queue) to use every core instead of one. Each
-//   worker owns its own JSDOM globals, sidestepping the globalThis races that
-//   block same-thread concurrency. See a11y-worker.mjs for the per-page half.
+//   worker, pulled from a shared queue) to use several cores instead of one.
+//   Each worker owns its own JSDOM globals, sidestepping the globalThis races
+//   that block same-thread concurrency. See a11y-worker.mjs for the per-page
+//   half.
 export async function checkA11y(
   distDir: string,
   cacheDir?: string,
@@ -135,7 +143,7 @@ export async function checkA11y(
 
   if (misses.length > 0) {
     const workerURL = new URL("./a11y-worker.mjs", import.meta.url);
-    const poolSize = Math.max(1, Math.min(availableParallelism(), misses.length));
+    const poolSize = workerCount(availableParallelism(), misses.length);
     let next = 0;
 
     await new Promise<void>((resolve, reject) => {

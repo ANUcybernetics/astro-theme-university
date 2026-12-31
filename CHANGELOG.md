@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.3
+
+**The accessibility check uses at most eight workers.** It started one per CPU
+core, and each can hold 1 to 2 GB while it scans a site of thousands of pages,
+so a cold build on a machine with many cores could use up its memory. On a
+48-core machine, checking a 13,000-page site from scratch now takes about 17 GB
+and 48 seconds, where it took 43 GB and 28 seconds. A machine with eight cores
+or fewer checks as before.
+
 ## 0.26.2
 
 **`decks: { ogImageAlt }` gives the decks' social card its alt text.** The

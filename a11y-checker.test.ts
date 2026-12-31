@@ -1,8 +1,19 @@
-import { describe, expect } from "vitest";
+import { describe, expect, test } from "vitest";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { checkA11y } from "./a11y-checker.js";
+import { checkA11y, workerCount } from "./a11y-checker.js";
 import { fsTest } from "./test-utils.js";
+
+describe("workerCount", () => {
+  test("is one per core, up to eight", () => {
+    expect(workerCount(4, 100)).toBe(4);
+    expect(workerCount(48, 100)).toBe(8);
+  });
+
+  test("is never more than the pages to scan", () => {
+    expect(workerCount(48, 3)).toBe(3);
+  });
+});
 
 describe("checkA11y", () => {
   fsTest("reports no violations for accessible pages", async ({ tmpDir }) => {
