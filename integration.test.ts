@@ -190,4 +190,17 @@ describe("post-build checks", () => {
     expect(built("en/404/index.html") || built("de/404/index.html")).toBe(false);
     expect(built("rooms/404/index.html")).toBe(true);
   });
+
+  fsTest("checkLinks fails the build on a second canonical link", async ({ tmpDir }) => {
+    const site = "https://example.edu";
+    const canonicals = ["/es/", "/en/"].map((p) => `<link rel="canonical" href="${site}${p}">`);
+    await expect(
+      build(
+        tmpDir,
+        { "en/index.html": "", "es/index.html": `<head>${canonicals.join("")}</head>` },
+        { checkLinks: true },
+        { site },
+      ),
+    ).rejects.toThrow("/es/: https://example.edu/en/ is a second canonical link");
+  });
 });

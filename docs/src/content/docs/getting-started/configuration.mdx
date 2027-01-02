@@ -41,6 +41,13 @@ external links alone. When the site is deployed under a `base` sub-path, it also
 verifies that every root-absolute link carries the base prefix (see
 [base-path-aware links](/docs/guides/markdown-extensions#base-links)).
 
+When the Astro config sets `site`, `checkLinks` also fails on canonical and
+`hreflang` links that search engines would ignore: a second canonical link on a
+page, language links that leave out the page they're on or that the other page
+doesn't return, and either kind pointing at a page that isn't in the build (see
+[canonical and language links](/docs/layouts/base-layout/#canonical-and-language-links)).
+Error pages and pages marked `noindex` are skipped.
+
 The checks, the llms outputs and the search index run after every other
 integration's `astro:build:done` hook, so they see the files those integrations
 write there (astromotion's deck assets, a generated JSON endpoint) wherever the

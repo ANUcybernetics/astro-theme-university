@@ -1,6 +1,7 @@
+import { parseHTML } from "linkedom";
 import { describe, expect, test } from "vitest";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { checkLinks, checkPageLinks, collectHtmlFiles, pageUrlPath } from "./link-checker.js";
 import { fsTest } from "./test-utils.js";
 
@@ -43,7 +44,7 @@ const DIST = new Set([
 ]);
 
 const check = (html: string, options = {}, page = "/") =>
-  checkPageLinks(html, page, DIST, { base: "", ...options });
+  checkPageLinks(parseHTML(html).document, page, DIST, { base: "", ...options });
 
 describe("checkPageLinks", () => {
   test("passes links to pages and assets that exist", () => {
@@ -162,5 +163,101 @@ describe("checkLinks", () => {
       { page: "/crits/", link: "/topics/x/", problem: "outside-base" },
       { page: "/crits/", link: "/site/gone/", problem: "missing" },
     ]);
+  });
+});
+
+describe("checkLinks: canonical and language links", () => {
+  const site = "https://example.edu";
+  const canonical = (path: string) => `<link rel="canonical" href="${site}${path}">`;
+  const languages = (...locales: string[]) =>
+    locales
+      .map((l) => `<link rel="alternate" hreflang="${l}" href="${site}/${l}/sorting/">`)
+      .join("");
+
+  /** What the check reports for a site whose pages have these `<head>`s. */
+  async function checkSite(dir: string, heads: Record<string, string>, options = {}) {
+    for (const [file, head] of Object.entries(heads)) {
+      await mkdir(dirname(join(dir, file)), { recursive: true });
+      await writeFile(join(dir, file), `<html><head>${head}</head><body></body></html>`);
+    }
+    const { violations } = await checkLinks(dir, { base: "/", site, ...options });
+    return violations;
+  }
+
+  fsTest("passes translations that list each other, and a copy of one", async ({ tmpDir }) => {
+    const xDefault = `<link rel="alternate" hreflang="x-default" href="${site}/en/sorting/">`;
+    const all = languages("en", "de") + xDefault;
+    expect(
+      await checkSite(tmpDir, {
+        "en/sorting/index.html": canonical("/en/sorting/") + all,
+        "de/sorting/index.html": canonical("/de/sorting/") + all,
+        "es/sorting/index.html": canonical("/en/sorting/"),
+      }),
+    ).toEqual([]);
+  });
+
+  fsTest("reports a second canonical link", async ({ tmpDir }) => {
+    expect(
+      await checkSite(tmpDir, {
+        "en/sorting/index.html": canonical("/en/sorting/"),
+        "es/sorting/index.html": canonical("/es/sorting/") + canonical("/en/sorting/"),
+      }),
+    ).toEqual([{ page: "/es/sorting/", link: `${site}/en/sorting/`, problem: "second-canonical" }]);
+  });
+
+  fsTest("reports a page its own language links leave out", async ({ tmpDir }) => {
+    expect(
+      await checkSite(tmpDir, {
+        "en/sorting/index.html": languages("en"),
+        "es/sorting/index.html": languages("en"),
+      }),
+    ).toEqual([{ page: "/es/sorting/", link: "/es/sorting/", problem: "omits-itself" }]);
+  });
+
+  fsTest("reports a language link that isn't returned", async ({ tmpDir }) => {
+    expect(
+      await checkSite(tmpDir, {
+        "en/sorting/index.html": languages("en", "de"),
+        "de/sorting/index.html": languages("de"),
+      }),
+    ).toEqual([{ page: "/en/sorting/", link: `${site}/de/sorting/`, problem: "one-way" }]);
+  });
+
+  fsTest("reports addresses missing from the build, on this site only", async ({ tmpDir }) => {
+    expect(
+      await checkSite(tmpDir, {
+        "en/sorting/index.html": canonical("/gone/") + languages("en", "fr"),
+        "post/index.html": '<link rel="canonical" href="https://example.org/post/">',
+      }),
+    ).toEqual([
+      { page: "/en/sorting/", link: `${site}/gone/`, problem: "missing" },
+      { page: "/en/sorting/", link: `${site}/fr/sorting/`, problem: "missing" },
+    ]);
+  });
+
+  fsTest("skips pages that search engines don't list", async ({ tmpDir }) => {
+    const noindex = '<meta name="robots" content="noindex">';
+    expect(
+      await checkSite(tmpDir, {
+        "404.html": canonical("/404/"),
+        "de/404.html": canonical("/de/404/"),
+        "en/sorting/index.html": languages("en"),
+        "es/sorting/index.html": noindex + canonical("/gone/") + languages("en"),
+      }),
+    ).toEqual([]);
+  });
+
+  fsTest("strips the base, and leaves the rest of the origin alone", async ({ tmpDir }) => {
+    expect(
+      await checkSite(
+        tmpDir,
+        {
+          "about/index.html": canonical("/docs/about/"),
+          "team/index.html": canonical("/docs/gone/"),
+          "index.html": canonical("/another-site/"),
+        },
+        { base: "/docs/" },
+      ),
+    ).toEqual([{ page: "/team/", link: `${site}/docs/gone/`, problem: "missing" }]);
   });
 });

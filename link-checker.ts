@@ -13,13 +13,22 @@ export async function collectHtmlFiles(dir: string): Promise<string[]> {
 export interface LinkCheckOptions {
   /** The site's `base`; "" or "/" for none. */
   base: string;
+  /** The site's `site` URL. Search links are full URLs, so they are checked
+   *  only when this says which of them are the site's own. */
+  site?: string;
   /** The site's `redirects`: a link to a redirect source counts as resolved. */
   redirects?: Record<string, unknown>;
   /** The site's `trailingSlash` policy for internal page links. */
   trailingSlash?: "always" | "never" | "ignore";
 }
 
-export type LinkProblem = "missing" | "outside-base" | "trailing-slash";
+export type LinkProblem =
+  | "missing"
+  | "outside-base"
+  | "trailing-slash"
+  | "second-canonical"
+  | "omits-itself"
+  | "one-way";
 
 export interface LinkViolation {
   page: string;
@@ -69,14 +78,13 @@ function decodePath(path: string): string {
  * @param distFiles every file in dist, as `/`-separated paths relative to it
  */
 export function checkPageLinks(
-  html: string,
+  document: Document,
   page: string,
   distFiles: ReadonlySet<string>,
   { base, redirects = {}, trailingSlash = "ignore" }: LinkCheckOptions,
 ): LinkViolation[] {
   const b = base.replace(/\/$/, "");
   const redirectSources = new Set(Object.keys(redirects).map(withoutTrailingSlash));
-  const { document } = parseHTML(html);
   const links = new Set([
     ...Array.from(document.querySelectorAll("a[href]"), (el) => el.getAttribute("href") ?? ""),
     ...Array.from(document.querySelectorAll("img[src]"), (el) => el.getAttribute("src") ?? ""),
@@ -114,7 +122,84 @@ export function checkPageLinks(
   return violations;
 }
 
-/** Check every built page's internal links (see `checkPageLinks`). */
+/** The links in a page's head that search engines read: its canonical links,
+ *  and an `hreflang` link for each language it is in. */
+interface SearchLinks {
+  canonicals: string[];
+  languages: string[];
+}
+
+const ERROR_PAGE = /(?:^|\/)(?:404|500)\.html$/;
+
+/** A page's search links. An error page, or one marked `noindex` (as Astro's
+ *  redirect pages are), isn't listed by search engines, so it has none. */
+function readSearchLinks(document: Document, file: string): SearchLinks {
+  const robots = document.querySelector('head meta[name="robots"]')?.getAttribute("content");
+  if (robots?.includes("noindex") || ERROR_PAGE.test(file)) {
+    return { canonicals: [], languages: [] };
+  }
+  const hrefs = (selector: string) =>
+    Array.from(document.querySelectorAll(selector), (el) => el.getAttribute("href") ?? "");
+  return {
+    canonicals: hrefs('head link[rel="canonical"]'),
+    languages: [...new Set(hrefs('head link[rel="alternate"][hreflang]'))],
+  };
+}
+
+/**
+ * Check the search links of every page against each other. Google ignores a
+ * language link that the page it names doesn't return, and will likely ignore
+ * all the canonical links of a page with more than one.
+ *
+ * @param pages each page's search links, by its file in dist
+ * @param distFiles every file in dist, as `/`-separated paths relative to it
+ */
+function checkSearchLinks(
+  pages: ReadonlyMap<string, SearchLinks>,
+  distFiles: ReadonlySet<string>,
+  { base, site }: LinkCheckOptions,
+): LinkViolation[] {
+  if (!site) return [];
+  const siteOrigin = new URL(site).origin;
+  const b = base.replace(/\/$/, "");
+  /** `link` as a path without the base; undefined when it's on another site. */
+  const sitePath = (link: string): string | undefined => {
+    const { origin, pathname } = new URL(link, site);
+    const isOwn = origin === siteOrigin && (pathname === b || pathname.startsWith(`${b}/`));
+    return isOwn ? decodePath(pathname.slice(b.length) || "/") : undefined;
+  };
+  /** The dist file served at `link`, if this site has one. */
+  const fileAt = (link: string): string | undefined => {
+    const path = sitePath(link);
+    return path && candidateFiles(path).find((file) => distFiles.has(file));
+  };
+  const violations: LinkViolation[] = [];
+
+  for (const [file, { canonicals, languages }] of pages) {
+    const page = pageUrlPath(file);
+    if (canonicals.length > 1) {
+      violations.push({ page, link: canonicals[1], problem: "second-canonical" });
+    }
+    for (const link of new Set([...canonicals, ...languages])) {
+      if (sitePath(link) && !fileAt(link)) violations.push({ page, link, problem: "missing" });
+    }
+    if (languages.length === 0) continue;
+    if (!languages.some((link) => fileAt(link) === file)) {
+      violations.push({ page, link: page, problem: "omits-itself" });
+      continue;
+    }
+    for (const link of languages) {
+      const other = fileAt(link);
+      if (other && !pages.get(other)?.languages.some((back) => fileAt(back) === file)) {
+        violations.push({ page, link, problem: "one-way" });
+      }
+    }
+  }
+  return violations;
+}
+
+/** Check every built page's internal links (see `checkPageLinks`) and search
+ *  links (see `checkSearchLinks`). */
 export async function checkLinks(
   distDir: string,
   options: LinkCheckOptions,
@@ -127,9 +212,12 @@ export async function checkLinks(
   );
   const pages = [...distFiles].filter((file) => file.endsWith(".html")).toSorted();
   const violations: LinkViolation[] = [];
+  const searchLinks = new Map<string, SearchLinks>();
   for (const file of pages) {
-    const html = await readFile(join(distDir, file), "utf-8");
-    violations.push(...checkPageLinks(html, pageUrlPath(file), distFiles, options));
+    const { document } = parseHTML(await readFile(join(distDir, file), "utf-8"));
+    violations.push(...checkPageLinks(document, pageUrlPath(file), distFiles, options));
+    searchLinks.set(file, readSearchLinks(document, file));
   }
+  violations.push(...checkSearchLinks(searchLinks, distFiles, options));
   return { checked: pages.length, violations };
 }

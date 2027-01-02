@@ -10,6 +10,12 @@ is `unlisted`, emits no language links, so a layout can pass `alternates` on
 every page. A site that adds a canonical link in the `head` slot has two on that
 page, and Google will likely ignore both: pass the prop and drop the link.
 
+**`checkLinks` checks canonical and language links.** When the Astro config sets
+`site`, the build fails on a page with two canonical links, on language links
+that leave out the page they're on or that the other page doesn't return, and on
+either kind pointing at a page that isn't in the build. Error pages and pages
+marked `noindex` are skipped.
+
 **Each language can have its own 404 page.** For every locale in Astro's `i18n`
 config, the build moves `/<locale>/404/index.html` to `/<locale>/404.html`,
 where Cloudflare looks for it. A site that moves them itself can drop that code.

@@ -110,7 +110,8 @@ export interface ThemeOptions {
   defaultLayout?: string;
   /** Build a Pagefind search index after build (default: true) */
   search?: boolean;
-  /** Check for broken internal links after build (default: true) */
+  /** Check for broken internal links, and for canonical and `hreflang` links
+   *  that search engines would ignore, after build (default: true) */
   checkLinks?: boolean;
   /** Check for accessibility violations after build (default: true) */
   checkA11y?: boolean;
@@ -180,6 +181,11 @@ const LINK_PROBLEMS: Record<LinkProblem, (options: LinkCheckOptions) => string> 
   "outside-base": ({ base }) =>
     `escapes base "${base}" (root-absolute links are always site-internal; use a full URL for same-domain pages outside the base)`,
   "trailing-slash": ({ trailingSlash }) => `breaks trailingSlash: "${trailingSlash}"`,
+  "second-canonical": () => "is a second canonical link, and search engines may ignore both",
+  "omits-itself": () =>
+    "is missing from its own language links (a page that repeats another's text takes `canonical` instead, and one that only says it isn't translated takes `unlisted`)",
+  "one-way": () =>
+    "is a language link, but that page doesn't link back, so search engines ignore it",
 };
 
 /** The site-wide `<link rel="alternate">` BaseLayout emits for llms.txt. */
@@ -267,6 +273,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
         basePath = config.base;
         linkOptions = {
           base: config.base,
+          site: config.site,
           redirects: config.redirects,
           trailingSlash: config.trailingSlash,
         };
@@ -708,7 +715,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
         const lines = violations.map(
           (v) => `  ${v.page}: ${v.link} ${LINK_PROBLEMS[v.problem](linkOptions)}`,
         );
-        throw new Error(`Found ${violations.length} broken internal link(s):\n${listHead(lines)}`);
+        throw new Error(`Found ${violations.length} internal link problem(s):\n${listHead(lines)}`);
       }
     }
 
