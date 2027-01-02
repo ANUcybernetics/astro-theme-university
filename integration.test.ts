@@ -1,7 +1,7 @@
 import type { AstroIntegration } from "astro";
 import * as astromotion from "astromotion";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vitest";
 import universityTheme from "./index.js";
@@ -116,6 +116,34 @@ function writer(file: string): AstroIntegration {
   };
 }
 
+/** Run the theme's build hooks over a dist holding `files`, with only the
+ *  checks named in `options` on. */
+async function build(
+  dir: string,
+  files: Record<string, string>,
+  options: Parameters<typeof universityTheme>[0],
+  config: object,
+) {
+  for (const [file, html] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), html);
+  }
+  const root = pathToFileURL(`${dir}/`);
+  await runBuildHooks(
+    [
+      universityTheme({
+        search: false,
+        checkLinks: false,
+        checkA11y: false,
+        checkTokens: false,
+        ...options,
+      }),
+    ],
+    { root, srcDir: new URL("src/", root), base: "/", ...config },
+    root,
+  );
+}
+
 describe("post-build checks", () => {
   fsTest(
     "see what integrations after the theme write, however they were added",
@@ -143,4 +171,23 @@ describe("post-build checks", () => {
       expect(list.at(-1)?.name).toBe("astro-theme-university:post-build");
     },
   );
+
+  fsTest("moves each language's 404 page to where Cloudflare looks", async ({ tmpDir }) => {
+    await build(
+      tmpDir,
+      {
+        "404.html": "root",
+        "en/404/index.html": "en",
+        "de/404/index.html": "de",
+        "rooms/404/index.html": "a page about room 404",
+      },
+      {},
+      { i18n: { locales: ["en", { path: "de", codes: ["de", "de-AT"] }, "fr"] } },
+    );
+
+    const built = (file: string) => existsSync(join(tmpDir, file));
+    expect(built("en/404.html") && built("de/404.html")).toBe(true);
+    expect(built("en/404/index.html") || built("de/404/index.html")).toBe(false);
+    expect(built("rooms/404/index.html")).toBe(true);
+  });
 });

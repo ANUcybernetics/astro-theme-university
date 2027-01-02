@@ -166,6 +166,12 @@ exported from `astro-theme-university/types`); the rest stay English.
 >
 ```
 
+### 404 pages
+
+Each locale in Astro's `i18n` config can have its own 404 page, such as
+`src/pages/de/404.astro`. The build moves it to `/de/404.html`, where Cloudflare
+looks for it when a URL under `/de/` doesn't exist.
+
 ## Site config pattern
 
 Most props on BaseLayout are the same across every page --- site name,

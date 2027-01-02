@@ -5,7 +5,7 @@ import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import icon from "astro-icon";
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -186,6 +186,17 @@ const LINK_PROBLEMS: Record<LinkProblem, (options: LinkCheckOptions) => string> 
 const SITE_LLMS_LINK =
   /<link rel="alternate" type="text\/markdown" href="[^"]*llms\.txt" title="llms\.txt"\s*\/?>/;
 
+/** Moves each language's 404 page to where Cloudflare looks for it. A missing
+ *  URL there gets the nearest `404.html` above it, but Astro writes that file
+ *  only for the root 404 page: a language's is built as
+ *  `<locale>/404/index.html`. */
+function moveLocalised404s(distPath: string, localePaths: string[]): void {
+  for (const locale of localePaths) {
+    const built = join(distPath, locale, "404", "index.html");
+    if (existsSync(built)) renameSync(built, join(distPath, locale, "404.html"));
+  }
+}
+
 type BuildDone = NonNullable<AstroIntegration["hooks"]["astro:build:done"]>;
 
 /** An integration that runs `run` from the last `astro:build:done` hook.
@@ -240,6 +251,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
   let siteUrl: string;
   let basePath: string;
   let linkOptions: LinkCheckOptions;
+  let localePaths: string[] = [];
   // Every registered font cssVariable (theme + site + other integrations),
   // resolved in astro:config:done once the config is final.
   let registeredFontVariables: string[] = [];
@@ -258,6 +270,9 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
           redirects: config.redirects,
           trailingSlash: config.trailingSlash,
         };
+        localePaths = (config.i18n?.locales ?? []).map((locale) =>
+          typeof locale === "string" ? locale : locale.path,
+        );
         projectRootUrl = config.root;
         // Deployed page URLs live under config.base, not at the site root.
         siteUrl = new URL(config.base, config.site || "https://example.com").href;
@@ -557,6 +572,8 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
   /** The post-build work, run from the last `astro:build:done` hook (see
    *  `lastBuildDone`). */
   async function postBuild({ dir, logger }: Parameters<BuildDone>[0]): Promise<void> {
+    const distPath = fileURLToPath(dir);
+    moveLocalised404s(distPath, localePaths);
     if (
       !shouldSearch &&
       !shouldCheckA11y &&
@@ -565,7 +582,6 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
       !shouldGenerateLlmsTxt
     )
       return;
-    const distPath = fileURLToPath(dir);
     if (shouldSearch && projectRootUrl) {
       // Search is on by default, so check for the consumer's own pagefind
       // bin before the checks (it is the exact thing npx runs): `npx`

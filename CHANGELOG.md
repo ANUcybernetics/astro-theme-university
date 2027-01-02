@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0
+
+**Each language can have its own 404 page.** For every locale in Astro's `i18n`
+config, the build moves `/<locale>/404/index.html` to `/<locale>/404.html`,
+where Cloudflare looks for it. A site that moves them itself can drop that code.
+
 ## 0.26.3
 
 **The accessibility check uses at most eight workers.** It started one per CPU
