@@ -205,6 +205,21 @@ describe("checkLinks: canonical and language links", () => {
     ).toEqual([{ page: "/es/sorting/", link: `${site}/en/sorting/`, problem: "second-canonical" }]);
   });
 
+  fsTest("reports a canonical link to a page that isn't an original", async ({ tmpDir }) => {
+    expect(
+      await checkSite(tmpDir, {
+        "en/sorting/index.html": canonical("/en/sorting/"),
+        "de/sorting/index.html": canonical("/en/sorting/"),
+        "de/sorting/embed/index.html": canonical("/de/sorting/"),
+        "es/sorting/index.html": '<meta name="robots" content="noindex">',
+        "es/sorting/embed/index.html": canonical("/es/sorting/"),
+      }),
+    ).toEqual([
+      { page: "/de/sorting/embed/", link: `${site}/de/sorting/`, problem: "not-original" },
+      { page: "/es/sorting/embed/", link: `${site}/es/sorting/`, problem: "not-original" },
+    ]);
+  });
+
   fsTest("reports a page its own language links leave out", async ({ tmpDir }) => {
     expect(
       await checkSite(tmpDir, {

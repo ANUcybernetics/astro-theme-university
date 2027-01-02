@@ -27,6 +27,7 @@ export type LinkProblem =
   | "outside-base"
   | "trailing-slash"
   | "second-canonical"
+  | "not-original"
   | "omits-itself"
   | "one-way";
 
@@ -131,13 +132,11 @@ interface SearchLinks {
 
 const ERROR_PAGE = /(?:^|\/)(?:404|500)\.html$/;
 
-/** A page's search links. An error page, or one marked `noindex` (as Astro's
- *  redirect pages are), isn't listed by search engines, so it has none. */
-function readSearchLinks(document: Document, file: string): SearchLinks {
+/** A page's search links; undefined for one that search engines don't list: an
+ *  error page, or one marked `noindex` (as Astro's redirect pages are). */
+function readSearchLinks(document: Document, file: string): SearchLinks | undefined {
   const robots = document.querySelector('head meta[name="robots"]')?.getAttribute("content");
-  if (robots?.includes("noindex") || ERROR_PAGE.test(file)) {
-    return { canonicals: [], languages: [] };
-  }
+  if (robots?.includes("noindex") || ERROR_PAGE.test(file)) return undefined;
   const hrefs = (selector: string) =>
     Array.from(document.querySelectorAll(selector), (el) => el.getAttribute("href") ?? "");
   return {
@@ -149,9 +148,12 @@ function readSearchLinks(document: Document, file: string): SearchLinks {
 /**
  * Check the search links of every page against each other. Google ignores a
  * language link that the page it names doesn't return, and will likely ignore
- * all the canonical links of a page with more than one.
+ * all the canonical links of a page with more than one. A canonical link to a
+ * page that is hidden from search, or that names another page as its own
+ * original, leaves search engines to guess.
  *
- * @param pages each page's search links, by its file in dist
+ * @param pages the search links of each page that search engines list, by its
+ *   file in dist
  * @param distFiles every file in dist, as `/`-separated paths relative to it
  */
 function checkSearchLinks(
@@ -173,6 +175,8 @@ function checkSearchLinks(
     const path = sitePath(link);
     return path && candidateFiles(path).find((file) => distFiles.has(file));
   };
+  const isOriginal = (file: string) =>
+    pages.get(file)?.canonicals.every((link) => fileAt(link) === file) ?? false;
   const violations: LinkViolation[] = [];
 
   for (const [file, { canonicals, languages }] of pages) {
@@ -182,6 +186,12 @@ function checkSearchLinks(
     }
     for (const link of new Set([...canonicals, ...languages])) {
       if (sitePath(link) && !fileAt(link)) violations.push({ page, link, problem: "missing" });
+    }
+    for (const link of canonicals) {
+      const named = fileAt(link);
+      if (named && named !== file && !isOriginal(named)) {
+        violations.push({ page, link, problem: "not-original" });
+      }
     }
     if (languages.length === 0) continue;
     if (!languages.some((link) => fileAt(link) === file)) {
@@ -216,7 +226,8 @@ export async function checkLinks(
   for (const file of pages) {
     const { document } = parseHTML(await readFile(join(distDir, file), "utf-8"));
     violations.push(...checkPageLinks(document, pageUrlPath(file), distFiles, options));
-    searchLinks.set(file, readSearchLinks(document, file));
+    const found = readSearchLinks(document, file);
+    if (found) searchLinks.set(file, found);
   }
   violations.push(...checkSearchLinks(searchLinks, distFiles, options));
   return { checked: pages.length, violations };

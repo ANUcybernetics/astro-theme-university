@@ -182,6 +182,8 @@ const LINK_PROBLEMS: Record<LinkProblem, (options: LinkCheckOptions) => string> 
     `escapes base "${base}" (root-absolute links are always site-internal; use a full URL for same-domain pages outside the base)`,
   "trailing-slash": ({ trailingSlash }) => `breaks trailingSlash: "${trailingSlash}"`,
   "second-canonical": () => "is a second canonical link, and search engines may ignore both",
+  "not-original": () =>
+    "is a canonical link to a page that isn't an original: it's hidden from search or names another page",
   "omits-itself": () =>
     "is missing from its own language links (a page that repeats another's text takes `canonical` instead, and one that only says it isn't translated takes `unlisted`)",
   "one-way": () =>

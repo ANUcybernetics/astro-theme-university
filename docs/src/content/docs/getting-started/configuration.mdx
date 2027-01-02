@@ -43,8 +43,9 @@ verifies that every root-absolute link carries the base prefix (see
 
 When the Astro config sets `site`, `checkLinks` also fails on canonical and
 `hreflang` links that search engines would ignore: a second canonical link on a
-page, language links that leave out the page they're on or that the other page
-doesn't return, and either kind pointing at a page that isn't in the build (see
+page, a canonical link to a page that is `noindex` or names another page itself,
+language links that leave out the page they're on or that the other page doesn't
+return, and either kind pointing at a page that isn't in the build (see
 [canonical and language links](/docs/layouts/base-layout/#canonical-and-language-links)).
 Error pages and pages marked `noindex` are skipped.
 
