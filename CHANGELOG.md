@@ -2,6 +2,14 @@
 
 ## 0.27.0
 
+**Canonical and language links for sites in several languages.** `BaseLayout`
+takes `canonical`, for a page that repeats another page's text (such as the
+English, until it's translated), and `alternates`, for the `hreflang` links
+between a page's languages. A page whose `canonical` names another page, or that
+is `unlisted`, emits no language links, so a layout can pass `alternates` on
+every page. A site that adds a canonical link in the `head` slot has two on that
+page, and Google will likely ignore both: pass the prop and drop the link.
+
 **Each language can have its own 404 page.** For every locale in Astro's `i18n`
 config, the build moves `/<locale>/404/index.html` to `/<locale>/404.html`,
 where Cloudflare looks for it. A site that moves them itself can drop that code.

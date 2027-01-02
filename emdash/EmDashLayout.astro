@@ -6,7 +6,7 @@ import BaseLayout, { type BaseLayoutProps } from "../layouts/BaseLayout.astro";
 
 export interface EmDashLayoutProps extends Omit<
   BaseLayoutProps,
-  "name" | "links" | "search" | "seoMeta"
+  "name" | "links" | "search" | "seoMeta" | "canonical" | "alternates"
 > {
   /** Page description; falls back to the site tagline. */
   description?: string | null;

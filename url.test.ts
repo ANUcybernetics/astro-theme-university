@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cardTitleTransitionName, isCurrentLink, withBase } from "./url.js";
+import { absoluteUrl, cardTitleTransitionName, isCurrentLink, withBase } from "./url.js";
 
 describe("withBase", () => {
   test("prefixes internal absolute paths", () => {
@@ -83,6 +83,23 @@ describe("isCurrentLink", () => {
 
   test("external links never match", () => {
     expect(isCurrentLink("/", "https://example.com/", "/")).toBe(false);
+  });
+});
+
+describe("absoluteUrl", () => {
+  const site = new URL("https://example.edu");
+
+  test("puts a path on the site's origin", () => {
+    expect(absoluteUrl("/en/about/", site)).toBe("https://example.edu/en/about/");
+  });
+
+  test("keeps a full URL, with or without a site", () => {
+    expect(absoluteUrl("https://example.org/x/", site)).toBe("https://example.org/x/");
+    expect(absoluteUrl("https://example.org/x/", undefined)).toBe("https://example.org/x/");
+  });
+
+  test("has no URL for a path when the site declares no origin", () => {
+    expect(absoluteUrl("/en/about/", undefined)).toBeUndefined();
   });
 });
 

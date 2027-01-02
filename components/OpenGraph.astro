@@ -3,6 +3,7 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import { isRemoteImage } from "../images.js";
 import type { RemoteImage } from "../types.js";
+import { absoluteUrl } from "../url.js";
 
 /**
  * Per-page Open Graph and Twitter card meta, rendered into BaseLayout's head.
@@ -25,18 +26,27 @@ export interface OpenGraphProps {
   image?: ImageMetadata | RemoteImage;
   /** Alt text for the card image. */
   imageAlt?: string;
+  /** Full URL for the canonical link and `og:url` (default this page's own). */
+  canonical?: string;
 }
 
 type Props = OpenGraphProps;
 
-const { title, description, name, type = "website", image, imageAlt } = Astro.props;
+const {
+  title,
+  description,
+  name,
+  type = "website",
+  image,
+  imageAlt,
+  canonical = absoluteUrl(Astro.url.pathname, Astro.site),
+} = Astro.props;
 
 // A site that declares no `site` in its Astro config has no way to know its
 // own origin at build time, and Astro.url is then the dev server's localhost.
 // Baking that into a canonical or og:url is worse than saying nothing, so
 // those two tags are skipped and the card URL stays site-root-relative.
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const absolute = (href: string) => (Astro.site ? new URL(href, Astro.site).href : href);
+const absolute = (href: string) => absoluteUrl(href, Astro.site) ?? href;
 
 // Card scrapers largely don't decode AVIF or WebP; serve the card as JPEG. For
 // local images, encode here at quality 70 rather than the default 80: these are
@@ -54,11 +64,11 @@ const card = !image
       }));
 ---
 
-{canonical && <link rel="canonical" href={canonical.href} />}
+{canonical && <link rel="canonical" href={canonical} />}
 <meta property="og:type" content={type} />
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
-{canonical && <meta property="og:url" content={canonical.href} />}
+{canonical && <meta property="og:url" content={canonical} />}
 {name && <meta property="og:site_name" content={name} />}
 {card && <meta property="og:image" content={card.href} />}
 {card?.width && <meta property="og:image:width" content={String(card.width)} />}

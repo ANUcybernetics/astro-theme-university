@@ -20,6 +20,12 @@ export function withBase(href: string, base: string = metaBaseUrl ?? "/"): strin
   return b + href;
 }
 
+/** `href` as a full URL on `site`. Undefined when it is a path and the site
+ *  declares no origin to put it on. */
+export function absoluteUrl(href: string, site: URL | undefined): string | undefined {
+  return URL.canParse(href, site) ? new URL(href, site).href : undefined;
+}
+
 const trimTrailingSlashes = (path: string) => path.replace(/\/+$/, "");
 
 /** Whether a nav link to `href` marks the page at `currentPath` as current.

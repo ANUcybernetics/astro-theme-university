@@ -37,6 +37,15 @@ export interface NavLink {
   href: string;
 }
 
+/** One language's version of a page, for its `hreflang` link. */
+export interface PageAlternate {
+  /** BCP 47 language of that version, or `x-default` for the one to offer
+   *  readers of every other language. */
+  hreflang: string;
+  /** Path or full URL of that version. */
+  href: string;
+}
+
 export interface SocialLink {
   /** Social media platform. */
   platform: "facebook" | "instagram" | "youtube" | "linkedin";

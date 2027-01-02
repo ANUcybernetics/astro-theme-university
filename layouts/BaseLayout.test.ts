@@ -1,9 +1,31 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { parseHTML } from "linkedom";
 import { describe, expect, test } from "vitest";
 import BaseLayout from "./BaseLayout.astro";
 
 async function createContainer() {
   return AstroContainer.create();
+}
+
+/** The search engine links of the page at `path`, as [rel or language, URL]. */
+async function searchLinks(path: string, props: Record<string, unknown>) {
+  const container = await AstroContainer.create({
+    astroConfig: { site: "https://example.edu" },
+  });
+  const html = await container.renderToString(BaseLayout, {
+    props: { title: "Test", ...props },
+    request: new Request(`https://example.edu${path}`),
+  });
+  const { document } = parseHTML(html);
+  return Array.from(
+    document.querySelectorAll(
+      'head link[rel="canonical"], head link[hreflang], head meta[property="og:url"]',
+    ),
+    (el) => [
+      el.getAttribute("hreflang") ?? el.getAttribute("rel") ?? el.getAttribute("property"),
+      el.getAttribute("href") ?? el.getAttribute("content"),
+    ],
+  );
 }
 
 describe("BaseLayout", () => {
@@ -144,6 +166,50 @@ describe("BaseLayout", () => {
     expect(html).toContain("<title>Test</title>");
     expect(html).not.toContain('name="description"');
     expect(html).not.toContain("og:");
+  });
+
+  describe("canonical and language links", () => {
+    const alternates = [
+      { hreflang: "en", href: "/en/sorting/" },
+      { hreflang: "de", href: "/de/sorting/" },
+      { hreflang: "x-default", href: "/en/sorting/" },
+    ];
+
+    test("a page is its own original, in each language it has", async () => {
+      expect(await searchLinks("/de/sorting/", { alternates })).toEqual([
+        ["canonical", "https://example.edu/de/sorting/"],
+        ["og:url", "https://example.edu/de/sorting/"],
+        ["en", "https://example.edu/en/sorting/"],
+        ["de", "https://example.edu/de/sorting/"],
+        ["x-default", "https://example.edu/en/sorting/"],
+      ]);
+    });
+
+    test("a copy names the original, once, and has no language links", async () => {
+      expect(await searchLinks("/es/sorting/", { canonical: "/en/sorting/", alternates })).toEqual([
+        ["canonical", "https://example.edu/en/sorting/"],
+        ["og:url", "https://example.edu/en/sorting/"],
+      ]);
+    });
+
+    test("a canonical that is the page itself leaves it an original", async () => {
+      const links = await searchLinks("/en/sorting/", { canonical: "/en/sorting/", alternates });
+      expect(links.map(([kind]) => kind)).toEqual(["canonical", "og:url", "en", "de", "x-default"]);
+    });
+
+    test("the original can be on another site", async () => {
+      const [canonical] = await searchLinks("/post/", { canonical: "https://example.org/post/" });
+      expect(canonical).toEqual(["canonical", "https://example.org/post/"]);
+    });
+
+    test("an unlisted page has no language links", async () => {
+      const links = await searchLinks("/es/sorting/", { unlisted: true, alternates });
+      expect(links.map(([kind]) => kind)).toEqual(["canonical", "og:url"]);
+    });
+
+    test("seoMeta={false} leaves them all to the host", async () => {
+      expect(await searchLinks("/de/sorting/", { seoMeta: false, alternates })).toEqual([]);
+    });
   });
 
   test("an http(s) heroImage string renders a hero with that URL", async () => {

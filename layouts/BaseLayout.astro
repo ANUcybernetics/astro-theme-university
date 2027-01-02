@@ -18,9 +18,11 @@ import type {
   ContactInfo,
   AcknowledgementInfo,
   LegalLink,
+  PageAlternate,
   PartnershipLink,
   RemoteImage,
 } from "../types.js";
+import { absoluteUrl, withBase } from "../url.js";
 
 export interface BaseLayoutProps {
   /** Page title, used in the HTML `<title>` element. */
@@ -38,6 +40,16 @@ export interface BaseLayoutProps {
    *  engines still index it and it stays in llms.txt (e.g. pages 2+ of a
    *  paginated listing). `unlisted` implies it. */
   searchable?: boolean;
+  /** The page whose text this one repeats, as a path or full URL: the English
+   *  page, on one that shows English text because it has no translation. Search
+   *  engines then list that page and not this one. Leave it out on a page with
+   *  text of its own. Needs `site` in the Astro config. */
+  canonical?: string;
+  /** This page in every language it has, itself included, for `hreflang` links.
+   *  Each of those pages takes the same list. A page that search engines don't
+   *  list (`canonical` names another, or it is `unlisted`) emits none, so a
+   *  layout can pass this on every page. Needs `site` in the Astro config. */
+  alternates?: PageAlternate[];
   /** Site name, used in the nav and the social card. */
   name?: string;
   /** BCP 47 language of the page, for `<html lang>` (default "en"). */
@@ -51,9 +63,10 @@ export interface BaseLayoutProps {
   links?: NavLink[];
   /** Whether to show the search button and dialog. */
   search?: boolean;
-  /** Emit the description and Open Graph meta tags (default true). Set false
-   *  when a host framework, such as a CMS head component in the `head` slot,
-   *  owns SEO meta, so the page doesn't carry two sets. */
+  /** Emit the description, Open Graph tags, and canonical and language links
+   *  (default true). Set false when a host framework, such as a CMS head
+   *  component in the `head` slot, owns SEO meta, so the page doesn't carry two
+   *  sets. */
   seoMeta?: boolean;
 
   /** Hero section heading text. When provided, renders a Hero component. */
@@ -124,6 +137,8 @@ const {
   description,
   unlisted = false,
   searchable = true,
+  canonical,
+  alternates = [],
   name = "Site",
   lang = "en",
   homeHref,
@@ -164,7 +179,13 @@ const { class: mainClass, ...mainRest } = mainAttrs;
 const labels = resolveLabels(labelOverrides);
 const resolvedHeroImage = resolveHeroImage(heroImage);
 const resolvedSocialImage = resolveSocialImage(socialImage);
-const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const absolute = (href: string) => absoluteUrl(withBase(href), Astro.site);
+const ownUrl = absolute(Astro.url.pathname);
+const canonicalUrl = canonical ? absolute(canonical) : ownUrl;
+const languageLinks =
+  unlisted || canonicalUrl !== ownUrl
+    ? []
+    : alternates.map(({ hreflang, href }) => ({ hreflang, href: absolute(href) }));
 const citeAs = citation ? citationLink(citation) : undefined;
 ---
 
@@ -208,8 +229,13 @@ const citeAs = citation ? citationLink(citation) : undefined;
         type={socialType}
         image={resolvedSocialImage}
         imageAlt={socialImageAlt}
+        canonical={canonicalUrl}
       />
     )}
+    {seoMeta &&
+      languageLinks.map(
+        ({ hreflang, href }) => href && <link rel="alternate" hreflang={hreflang} href={href} />,
+      )}
     <meta name="generator" content={Astro.generator} />
     {favicon && (
       <link
@@ -226,7 +252,7 @@ const citeAs = citation ? citationLink(citation) : undefined;
         is:inline
         type="application/ld+json"
         set:html={JSON.stringify(
-          citationJsonLd(citation, { url: pageUrl, name: title }),
+          citationJsonLd(citation, { url: canonicalUrl, name: title }),
         ).replaceAll("<", "\\u003c")}
       />
     )}

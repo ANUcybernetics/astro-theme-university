@@ -166,6 +166,40 @@ exported from `astro-theme-university/types`); the rest stay English.
 >
 ```
 
+### Canonical and language links
+
+What a page tells search engines depends on whose text it shows:
+
+| The page                                                        | Pass                          | Search engines then                         |
+| --------------------------------------------------------------- | ----------------------------- | ------------------------------------------- |
+| has its own text, which includes a translation                  | `alternates`                  | list it, and send readers to their language |
+| repeats another page, such as the English until it's translated | `canonical`, naming that page | list the other page instead                 |
+| only says that it isn't translated                              | `unlisted`                    | leave it out                                |
+
+`alternates` is the page in every language it has, itself included, and each of
+those pages takes the same list. `x-default` marks the one to offer readers of
+any other language. Pages in the second and third rows emit no language links,
+so a layout can pass the list on every page:
+
+```astro
+---
+const { title, lang, path, translations } = Astro.props;
+const alternates = [
+  ...translations.map((other) => ({ hreflang: other, href: `/${other}/${path}` })),
+  { hreflang: "x-default", href: `/en/${path}` },
+];
+---
+
+<BaseLayout
+  {title}
+  {lang}
+  {alternates}
+  canonical={translations.includes(lang) ? undefined : `/en/${path}`}
+>
+```
+
+Both props take a path or a full URL, and need `site` in the Astro config.
+
 ### 404 pages
 
 Each locale in Astro's `i18n` config can have its own 404 page, such as
