@@ -17,6 +17,14 @@ leave out the page they're on or that the other page doesn't return, and on
 either kind pointing at a page that isn't in the build. Error pages and pages
 marked `noindex` are skipped.
 
+**The theme writes the sitemap.** A static site that sets `site` gets a
+`/sitemap.xml` of its pages, without those that are `unlisted` (or `noindex` for
+any other reason) or whose `canonical` names another page. A site that uses
+`@astrojs/sitemap` can remove it, along with any `filter` that repeats which
+pages are unlisted. The sitemap is then at `/sitemap.xml` rather than
+`/sitemap-index.xml`, so update the address in `robots.txt`. A build that
+already has a `sitemap.xml` keeps its own, and `sitemap: false` turns this off.
+
 **Each language can have its own 404 page.** For every locale in Astro's `i18n`
 config, the build moves `/<locale>/404/index.html` to `/<locale>/404.html`,
 where Cloudflare looks for it. A site that moves them itself can drop that code.

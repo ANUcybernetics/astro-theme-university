@@ -22,6 +22,7 @@ import rehypeTableWrap from "./rehype-table-wrap.js";
 import { checkA11y } from "./a11y-checker.js";
 import { checkTokens } from "./token-checker.js";
 import { checkLinks, type LinkCheckOptions, type LinkProblem } from "./link-checker.js";
+import { writeSitemap } from "./sitemap.js";
 import { type Citation, parseCitation } from "./citation.js";
 import {
   builtPagePath,
@@ -110,6 +111,10 @@ export interface ThemeOptions {
   defaultLayout?: string;
   /** Build a Pagefind search index after build (default: true) */
   search?: boolean;
+  /** Write `/sitemap.xml` after build: every page that isn't `unlisted` and
+   *  doesn't name another page as its `canonical`. For a static site that sets
+   *  `site` in the Astro config (default: true) */
+  sitemap?: boolean;
   /** Check for broken internal links, and for canonical and `hreflang` links
    *  that search engines would ignore, after build (default: true) */
   checkLinks?: boolean;
@@ -235,6 +240,7 @@ function lastBuildDone(run: BuildDone): AstroIntegration {
 
 export default function universityTheme(options: ThemeOptions = {}): AstroIntegration {
   const shouldSearch = options.search !== false;
+  const shouldWriteSitemap = options.sitemap !== false;
   const shouldCheckLinks = options.checkLinks !== false;
   const shouldCheckA11y = options.checkA11y !== false;
   const shouldCheckTokens = options.checkTokens !== false;
@@ -260,6 +266,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
   let basePath: string;
   let linkOptions: LinkCheckOptions;
   let localePaths: string[] = [];
+  let isServerRendered = false;
   // Every registered font cssVariable (theme + site + other integrations),
   // resolved in astro:config:done once the config is final.
   let registeredFontVariables: string[] = [];
@@ -282,6 +289,7 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
         localePaths = (config.i18n?.locales ?? []).map((locale) =>
           typeof locale === "string" ? locale : locale.path,
         );
+        isServerRendered = config.output === "server";
         projectRootUrl = config.root;
         // Deployed page URLs live under config.base, not at the site root.
         siteUrl = new URL(config.base, config.site || "https://example.com").href;
@@ -580,17 +588,9 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
 
   /** The post-build work, run from the last `astro:build:done` hook (see
    *  `lastBuildDone`). */
-  async function postBuild({ dir, logger }: Parameters<BuildDone>[0]): Promise<void> {
+  async function postBuild({ dir, pages, logger }: Parameters<BuildDone>[0]): Promise<void> {
     const distPath = fileURLToPath(dir);
     moveLocalised404s(distPath, localePaths);
-    if (
-      !shouldSearch &&
-      !shouldCheckA11y &&
-      !shouldCheckTokens &&
-      !shouldCheckLinks &&
-      !shouldGenerateLlmsTxt
-    )
-      return;
     if (shouldSearch && projectRootUrl) {
       // Search is on by default, so check for the consumer's own pagefind
       // bin before the checks (it is the exact thing npx runs): `npx`
@@ -708,7 +708,20 @@ export default function universityTheme(options: ThemeOptions = {}): AstroIntegr
       logger.info(`Generated llms.txt and llms-full.txt (${entries.length} entries).`);
     }
 
-    // After llms.txt, so links to the files it writes resolve.
+    // A server-rendered site has pages that aren't in the build, so only the
+    // site itself can list them all.
+    const { base, site } = linkOptions;
+    if (shouldWriteSitemap && site && !isServerRendered) {
+      if (existsSync(join(distPath, "sitemap.xml"))) {
+        logger.info("Kept the site's own sitemap.xml.");
+      } else {
+        const pathnames = pages.map(({ pathname }) => pathname);
+        const listed = await writeSitemap(distPath, pathnames, { base, site });
+        logger.info(`Generated sitemap.xml (${listed} pages).`);
+      }
+    }
+
+    // After llms.txt and the sitemap, so links to those files resolve.
     if (shouldCheckLinks) {
       const { checked, violations } = await checkLinks(distPath, linkOptions);
       if (violations.length === 0) {

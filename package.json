@@ -26,6 +26,7 @@
     "labels.ts",
     "virtual.d.ts",
     "link-checker.ts",
+    "sitemap.ts",
     "images.ts",
     "icons/",
     "a11y-checker.ts",

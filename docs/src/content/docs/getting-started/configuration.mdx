@@ -182,6 +182,22 @@ from it. A deck marked `published: false` is left out. A deck marked
 `unlisted: true` is kept out of `/llms.txt` and `/llms-full.txt` but still gets
 its markdown twin.
 
+### Sitemap
+
+A static site that sets `site` in the Astro config gets a `/sitemap.xml` of its
+pages. Left out are the pages that search engines shouldn't list: those that are
+`unlisted` or otherwise `noindex`, and those whose `canonical` names another
+page. HTML files in `public/` and pages rendered on demand aren't in it either.
+
+Crawlers find it through `public/robots.txt`:
+
+```text
+Sitemap: https://www.example.edu/sitemap.xml
+```
+
+A build that already has a `sitemap.xml`, from the site's own code or `public/`,
+keeps that one. Pass `sitemap: false` to have none.
+
 ### Citation
 
 A `CITATION.cff` at the project root tells people and software how to credit the

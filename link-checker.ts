@@ -47,18 +47,20 @@ export function pageUrlPath(file: string): string {
   return "/" + file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
 }
 
-const withoutTrailingSlash = (path: string) => (path === "/" ? path : path.replace(/\/$/, ""));
+export const withoutTrailingSlash = (path: string) =>
+  path === "/" ? path : path.replace(/\/$/, "");
 
-/** The dist files that can serve `path` (a decoded URL path without the
- *  base), across the layouts `build.format` produces: `/a/` from
+/** The dist file that serves `path` (a decoded URL path without the base), if
+ *  there is one, across the layouts `build.format` produces: `/a/` from
  *  `a/index.html`, `/a` from `a`, `a/index.html` or `a.html`. */
-function candidateFiles(path: string): string[] {
+export function servedFile(path: string, distFiles: ReadonlySet<string>): string | undefined {
   const p = path.slice(1);
-  if (p === "" || p.endsWith("/")) return [`${p}index.html`];
-  return [p, `${p}/index.html`, `${p}.html`];
+  const candidates =
+    p === "" || p.endsWith("/") ? [`${p}index.html`] : [p, `${p}/index.html`, `${p}.html`];
+  return candidates.find((file) => distFiles.has(file));
 }
 
-function decodePath(path: string): string {
+export function decodePath(path: string): string {
   try {
     return decodeURI(path);
   } catch {
@@ -107,7 +109,7 @@ export function checkPageLinks(
     path = decodePath(path);
 
     if (redirectSources.has(withoutTrailingSlash(path))) continue;
-    if (!candidateFiles(path).some((file) => distFiles.has(file))) {
+    if (!servedFile(path, distFiles)) {
       violations.push({ page, link, problem: "missing" });
       continue;
     }
@@ -130,11 +132,20 @@ interface SearchLinks {
   languages: string[];
 }
 
+/** `link` as a decoded URL path without the base; undefined when it's on
+ *  another site. */
+export function sitePath(link: string, base: string, site: string): string | undefined {
+  const b = base.replace(/\/$/, "");
+  const { origin, pathname } = new URL(link, site);
+  const isOwn = origin === new URL(site).origin && (pathname === b || pathname.startsWith(`${b}/`));
+  return isOwn ? decodePath(pathname.slice(b.length) || "/") : undefined;
+}
+
 const ERROR_PAGE = /(?:^|\/)(?:404|500)\.html$/;
 
 /** A page's search links; undefined for one that search engines don't list: an
  *  error page, or one marked `noindex` (as Astro's redirect pages are). */
-function readSearchLinks(document: Document, file: string): SearchLinks | undefined {
+export function readSearchLinks(document: Document, file: string): SearchLinks | undefined {
   const robots = document.querySelector('head meta[name="robots"]')?.getAttribute("content");
   if (robots?.includes("noindex") || ERROR_PAGE.test(file)) return undefined;
   const hrefs = (selector: string) =>
@@ -162,18 +173,10 @@ function checkSearchLinks(
   { base, site }: LinkCheckOptions,
 ): LinkViolation[] {
   if (!site) return [];
-  const siteOrigin = new URL(site).origin;
-  const b = base.replace(/\/$/, "");
-  /** `link` as a path without the base; undefined when it's on another site. */
-  const sitePath = (link: string): string | undefined => {
-    const { origin, pathname } = new URL(link, site);
-    const isOwn = origin === siteOrigin && (pathname === b || pathname.startsWith(`${b}/`));
-    return isOwn ? decodePath(pathname.slice(b.length) || "/") : undefined;
-  };
   /** The dist file served at `link`, if this site has one. */
   const fileAt = (link: string): string | undefined => {
-    const path = sitePath(link);
-    return path && candidateFiles(path).find((file) => distFiles.has(file));
+    const path = sitePath(link, base, site);
+    return path && servedFile(path, distFiles);
   };
   const isOriginal = (file: string) =>
     pages.get(file)?.canonicals.every((link) => fileAt(link) === file) ?? false;
@@ -185,7 +188,9 @@ function checkSearchLinks(
       violations.push({ page, link: canonicals[1], problem: "second-canonical" });
     }
     for (const link of new Set([...canonicals, ...languages])) {
-      if (sitePath(link) && !fileAt(link)) violations.push({ page, link, problem: "missing" });
+      if (sitePath(link, base, site) && !fileAt(link)) {
+        violations.push({ page, link, problem: "missing" });
+      }
     }
     for (const link of canonicals) {
       const named = fileAt(link);
@@ -208,18 +213,23 @@ function checkSearchLinks(
   return violations;
 }
 
+/** Every file in dist, as `/`-separated paths relative to it. */
+export async function listDistFiles(distDir: string): Promise<Set<string>> {
+  const entries = await readdir(distDir, { recursive: true, withFileTypes: true });
+  return new Set(
+    entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(distDir, join(entry.parentPath, entry.name)).split(sep).join("/")),
+  );
+}
+
 /** Check every built page's internal links (see `checkPageLinks`) and search
  *  links (see `checkSearchLinks`). */
 export async function checkLinks(
   distDir: string,
   options: LinkCheckOptions,
 ): Promise<{ checked: number; violations: LinkViolation[] }> {
-  const entries = await readdir(distDir, { recursive: true, withFileTypes: true });
-  const distFiles = new Set(
-    entries
-      .filter((entry) => entry.isFile())
-      .map((entry) => relative(distDir, join(entry.parentPath, entry.name)).split(sep).join("/")),
-  );
+  const distFiles = await listDistFiles(distDir);
   const pages = [...distFiles].filter((file) => file.endsWith(".html")).toSorted();
   const violations: LinkViolation[] = [];
   const searchLinks = new Map<string, SearchLinks>();

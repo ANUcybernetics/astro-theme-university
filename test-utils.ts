@@ -39,7 +39,7 @@ const quietLogger = { info: () => {}, warn: () => {}, error: () => {} };
 
 /**
  * Runs `astro:config:setup` and then `astro:build:done` over `integrations`
- * the way Astro does: setup walks a list that grows as `updateConfig` appends
+ * the way Astro does, for a build of `pages`: setup walks a list that grows as `updateConfig` appends
  * integrations, and build:done runs in the final list's order. Config keys
  * other than `integrations` passed to `updateConfig` are ignored, and so are
  * the hooks of the other packages' integrations the theme appends (mdx,
@@ -49,6 +49,7 @@ export async function runBuildHooks(
   integrations: AstroIntegration[],
   config: object,
   dir: URL,
+  pages: { pathname: string }[] = [],
 ): Promise<AstroIntegration[]> {
   const list = [...integrations];
   for (let i = 0; i < list.length; i++) {
@@ -70,7 +71,7 @@ export async function runBuildHooks(
   }
   for (const integration of list.filter(runs)) {
     await integration.hooks["astro:build:done"]?.(
-      hookParams({ dir, logger: quietLogger }, "astro:build:done"),
+      hookParams({ dir, pages, logger: quietLogger }, "astro:build:done"),
     );
   }
   return list;

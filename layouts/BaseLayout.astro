@@ -30,10 +30,11 @@ export interface BaseLayoutProps {
   /** Page meta description for SEO. */
   description?: string;
   /** Unlisted page: builds at its URL for anyone with the link, but stays out
-   *  of the indexes — emits `<meta name="robots" content="noindex">` and marks
-   *  the page `data-pagefind-ignore="all"` so the on-site search skips it. Set
-   *  as page frontmatter it also drops the page from llms.txt, which is an
-   *  index like any other. */
+   *  of the indexes — emits `<meta name="robots" content="noindex">`, which
+   *  also leaves it out of the sitemap, and marks the page
+   *  `data-pagefind-ignore="all"` so the on-site search skips it. Set as page
+   *  frontmatter it also drops the page from llms.txt, which is an index like
+   *  any other. */
   unlisted?: boolean;
   /** Include the page in the site's own search index (default true). `false`
    *  marks the page `data-pagefind-ignore="all"` and nothing else: search

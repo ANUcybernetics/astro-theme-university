@@ -1,6 +1,6 @@
 import type { AstroIntegration } from "astro";
 import * as astromotion from "astromotion";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vitest";
@@ -116,8 +116,8 @@ function writer(file: string): AstroIntegration {
   };
 }
 
-/** Run the theme's build hooks over a dist holding `files`, with only the
- *  checks named in `options` on. */
+/** Run the theme's build hooks over a dist holding `files`, its HTML ones as
+ *  pages, with only the checks named in `options` on. */
 async function build(
   dir: string,
   files: Record<string, string>,
@@ -141,7 +141,15 @@ async function build(
     ],
     { root, srcDir: new URL("src/", root), base: "/", ...config },
     root,
+    Object.keys(files)
+      .filter((file) => file.endsWith(".html"))
+      .map((file) => ({ pathname: file.replace(/index\.html$/, "") })),
   );
+}
+
+function sitemapOf(dir: string): string | undefined {
+  const file = join(dir, "sitemap.xml");
+  return existsSync(file) ? readFileSync(file, "utf-8") : undefined;
 }
 
 describe("post-build checks", () => {
@@ -189,6 +197,35 @@ describe("post-build checks", () => {
     expect(built("en/404.html") && built("de/404.html")).toBe(true);
     expect(built("en/404/index.html") || built("de/404/index.html")).toBe(false);
     expect(built("rooms/404/index.html")).toBe(true);
+  });
+
+  describe("sitemap", () => {
+    const site = "https://example.edu";
+
+    fsTest("is written for a static site with an address", async ({ tmpDir }) => {
+      await build(tmpDir, { "about/index.html": "" }, {}, { site });
+      expect(sitemapOf(tmpDir)).toContain(`<loc>${site}/about/</loc>`);
+    });
+
+    fsTest("is skipped when there's no address to list pages at", async ({ tmpDir }) => {
+      await build(tmpDir, { "about/index.html": "" }, {}, {});
+      expect(sitemapOf(tmpDir)).toBeUndefined();
+    });
+
+    fsTest("is left to a server-rendered site", async ({ tmpDir }) => {
+      await build(tmpDir, { "about/index.html": "" }, {}, { site, output: "server" });
+      expect(sitemapOf(tmpDir)).toBeUndefined();
+    });
+
+    fsTest("can be turned off", async ({ tmpDir }) => {
+      await build(tmpDir, { "about/index.html": "" }, { sitemap: false }, { site });
+      expect(sitemapOf(tmpDir)).toBeUndefined();
+    });
+
+    fsTest("doesn't replace the site's own", async ({ tmpDir }) => {
+      await build(tmpDir, { "about/index.html": "", "sitemap.xml": "the site's" }, {}, { site });
+      expect(sitemapOf(tmpDir)).toBe("the site's");
+    });
   });
 
   fsTest("checkLinks fails the build on a second canonical link", async ({ tmpDir }) => {

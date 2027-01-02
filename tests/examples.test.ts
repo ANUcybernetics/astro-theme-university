@@ -312,6 +312,11 @@ describe("base-path builds", () => {
         expect(twin).toContain(`Source: <https://example.com${BASE_PATH}/about/>`);
         expect(readFileSync(join(distDir, "llms.txt"), "utf-8")).toContain("## Citing this site");
 
+        // The sitemap lists pages and decks at their deployed URLs.
+        const sitemap = readFileSync(join(distDir, "sitemap.xml"), "utf-8");
+        expect(sitemap).toContain(`<loc>https://example.com${BASE_PATH}/about/</loc>`);
+        expect(sitemap).toContain(`<loc>https://example.com${BASE_PATH}/decks/example/</loc>`);
+
         const violations = findUnprefixedInternalLinks(distDir, BASE_PATH);
         expect(violations, `Found un-prefixed internal links:\n${violations.join("\n")}`).toEqual(
           [],

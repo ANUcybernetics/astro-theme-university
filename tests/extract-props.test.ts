@@ -94,6 +94,7 @@ describe("extract-props", () => {
       "name",
       "defaultLayout",
       "search",
+      "sitemap",
       "checkLinks",
       "checkA11y",
       "checkTokens",
